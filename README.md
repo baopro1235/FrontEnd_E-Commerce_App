@@ -18,7 +18,11 @@ npm run build
 
 ## giỏ hàng hiện tại
 
-- giao diện giỏ hàng dùng dữ liệu mẫu trong `src/data/cartItems.ts`
+- lần đầu mở trang dùng dữ liệu mẫu trong `src/data/cartItems.ts`
 - hiển thị thông tin sơn, số lượng, thành tiền và tạm tính
-- chưa có header, chức năng chỉnh sửa giỏ hàng và thanh toán
+- tăng giảm số lượng, xóa sản phẩm và tự tính tạm tính
+- lưu giỏ hàng bằng localStorage, giỏ trống vẫn được giữ khi tải lại trang
+- CartProvider và useCart nằm trong `src/contexts/CartContext.tsx`
+- trang sản phẩm có thể gọi addToCart, header có thể lấy totalQuantity từ useCart
+- chưa có header và chức năng thanh toán
 - giá sản phẩm chỉ dùng để minh họa
