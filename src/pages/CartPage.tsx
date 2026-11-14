@@ -29,8 +29,12 @@ function TrashIcon() {
   );
 }
 
+interface CartPageProps {
+  onProceedToCheckout?: () => void;
+}
+
 // hiển thị giỏ hàng và xử lý thao tác sản phẩm
-export default function CartPage() {
+export default function CartPage({ onProceedToCheckout }: CartPageProps) {
   const {
     items,
     selectedItems,
@@ -330,6 +334,7 @@ export default function CartPage() {
                     type="button"
                     className="btn btn-primary w-100"
                     disabled={selectedItems.length === 0}
+                    onClick={onProceedToCheckout}
                   >
                     Tiến hành thanh toán ({selectedItems.length})
                   </button>
