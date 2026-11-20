@@ -4,7 +4,8 @@ import OrderSummary from "../components/checkout/OrderSummary";
 import PaymentMethodSection from "../components/checkout/PaymentMethodSection";
 import ShippingForm from "../components/checkout/ShippingForm";
 import { useCart } from "../contexts/CartContext";
-import type { PaymentMethod, ShippingInfo } from "../types/order";
+import { createOrder } from "../data/orders";
+import type { Order, PaymentMethod, ShippingInfo } from "../types/order";
 import {
   hasShippingErrors,
   validateShippingInfo,
@@ -16,9 +17,13 @@ const STANDARD_SHIPPING_FEE = 30000;
 
 interface CheckoutPageProps {
   onBackToCart: () => void;
+  onOrderCreated?: (order: Order) => void;
 }
 
-export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
+export default function CheckoutPage({
+  onBackToCart,
+  onOrderCreated,
+}: CheckoutPageProps) {
   const {
     selectedItems,
     selectedQuantity,
@@ -26,6 +31,7 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
     appliedCoupon,
     discountAmount,
     finalTotal,
+    clearSelectedItems,
   } = useCart();
 
   const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
@@ -55,6 +61,22 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
     const nextErrors = validateShippingInfo(shippingInfo);
     setErrors(nextErrors);
     if (hasShippingErrors(nextErrors)) return;
+
+    const created = createOrder({
+      items: selectedItems,
+      shippingInfo,
+      paymentMethod,
+      couponCode: appliedCoupon ? appliedCoupon.code : null,
+      subtotal: selectedSubtotal,
+      discount: discountAmount,
+      shippingFee,
+      total: orderTotal,
+    });
+
+    clearSelectedItems();
+    if (onOrderCreated) {
+      onOrderCreated(created);
+    }
   }
 
   if (selectedItems.length === 0) {
