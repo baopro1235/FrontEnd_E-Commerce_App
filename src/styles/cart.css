@@ -35,3 +35,7 @@ body {
 .coupon-chip {
   font-size: 0.75rem;
 }
+
+.cursor-pointer {
+  cursor: pointer;
+}

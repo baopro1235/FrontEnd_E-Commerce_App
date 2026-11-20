@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import OrderSummary from "../components/checkout/OrderSummary";
+import PaymentMethodSection from "../components/checkout/PaymentMethodSection";
 import ShippingForm from "../components/checkout/ShippingForm";
 import { useCart } from "../contexts/CartContext";
-import { getCartItemKey } from "../types/cart";
 import type { PaymentMethod, ShippingInfo } from "../types/order";
-import { formatMoney } from "../utils/format";
 
 const FREE_SHIPPING_THRESHOLD = 1000000;
 const STANDARD_SHIPPING_FEE = 30000;
@@ -88,124 +88,22 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
           <div className="row g-4 align-items-start">
             <div className="col-lg-7 d-flex flex-column gap-3">
               <ShippingForm shippingInfo={shippingInfo} onChange={setShippingInfo} />
-
-              <section className="card shadow-sm">
-                <div className="card-body">
-                  <h2 className="h5 mb-3">Phương thức thanh toán</h2>
-
-                  <div className="d-flex flex-column gap-2">
-                    <label className="border rounded p-3 d-flex align-items-start gap-2 cursor-pointer">
-                      <input
-                        className="form-check-input mt-1"
-                        type="radio"
-                        name="paymentMethod"
-                        value="cod"
-                        checked={paymentMethod === "cod"}
-                        onChange={() => setPaymentMethod("cod")}
-                      />
-                      <div>
-                        <div className="fw-medium">Thanh toán khi nhận hàng (COD)</div>
-                        <small className="text-muted">
-                          Kiểm tra hàng và thanh toán trực tiếp cho nhân viên giao hàng.
-                        </small>
-                      </div>
-                    </label>
-
-                    <label className="border rounded p-3 d-flex align-items-start gap-2 cursor-pointer">
-                      <input
-                        className="form-check-input mt-1"
-                        type="radio"
-                        name="paymentMethod"
-                        value="bank_transfer"
-                        checked={paymentMethod === "bank_transfer"}
-                        onChange={() => setPaymentMethod("bank_transfer")}
-                      />
-                      <div>
-                        <div className="fw-medium">Chuyển khoản ngân hàng</div>
-                        <small className="text-muted">
-                          Chuyển khoản theo mã đơn hàng sau khi xác nhận đặt hàng.
-                        </small>
-                      </div>
-                    </label>
-                  </div>
-
-                  {paymentMethod === "bank_transfer" && (
-                    <div className="alert alert-info mt-3 mb-0 small">
-                      <strong>Thông tin chuyển khoản:</strong> Vietcombank · STK:{" "}
-                      <code>0123456789</code> · Chủ TK: <strong>Cửa hàng Sơn Nước</strong>
-                    </div>
-                  )}
-                </div>
-              </section>
+              <PaymentMethodSection
+                paymentMethod={paymentMethod}
+                onChange={setPaymentMethod}
+              />
             </div>
 
             <aside className="col-lg-5">
-              <div className="card shadow-sm">
-                <div className="card-body">
-                  <h2 className="h5 mb-3">
-                    Tóm tắt đơn hàng ({selectedQuantity} sản phẩm)
-                  </h2>
-
-                  <ul className="list-group list-group-flush mb-3">
-                    {selectedItems.map((item) => (
-                      <li
-                        key={getCartItemKey(item)}
-                        className="list-group-item px-0 d-flex justify-content-between align-items-start gap-2"
-                      >
-                        <div>
-                          <div className="fw-medium">{item.name}</div>
-                          <small className="text-muted">
-                            {item.brand} · {item.volume} · {item.color} × {item.quantity}
-                          </small>
-                        </div>
-                        <span className="fw-medium text-nowrap">
-                          {formatMoney(item.price * item.quantity)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="d-flex justify-content-between mb-2">
-                    <span className="text-muted">Tạm tính</span>
-                    <span>{formatMoney(selectedSubtotal)}</span>
-                  </div>
-
-                  {appliedCoupon && discountAmount > 0 && (
-                    <div className="d-flex justify-content-between mb-2">
-                      <span className="text-muted">
-                        Giảm giá ({appliedCoupon.code})
-                      </span>
-                      <span className="text-success">
-                        −{formatMoney(discountAmount)}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="d-flex justify-content-between mb-2">
-                    <span className="text-muted">Phí giao hàng</span>
-                    <span>
-                      {shippingFee === 0 ? (
-                        <span className="text-success">Miễn phí</span>
-                      ) : (
-                        formatMoney(shippingFee)
-                      )}
-                    </span>
-                  </div>
-
-                  <hr />
-
-                  <div className="d-flex justify-content-between align-items-center mb-3">
-                    <span className="fw-semibold">Tổng thanh toán</span>
-                    <strong className="fs-5 text-primary">
-                      {formatMoney(orderTotal)}
-                    </strong>
-                  </div>
-
-                  <button type="submit" className="btn btn-primary w-100">
-                    Xác nhận đặt hàng
-                  </button>
-                </div>
-              </div>
+              <OrderSummary
+                items={selectedItems}
+                totalQuantity={selectedQuantity}
+                subtotal={selectedSubtotal}
+                couponCode={appliedCoupon ? appliedCoupon.code : null}
+                discountAmount={discountAmount}
+                shippingFee={shippingFee}
+                orderTotal={orderTotal}
+              />
             </aside>
           </div>
         </form>
