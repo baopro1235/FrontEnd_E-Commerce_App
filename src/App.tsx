@@ -6,6 +6,7 @@ import ProfilePage from './features/profile/pages/ProfilePage'
 import { useAuth } from './context/AuthContext'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
+import OrderSuccessPage from './pages/OrderSuccessPage'
 
 function AuthenticatedProfile() {
   const { isAuthenticated } = useAuth()
@@ -19,7 +20,12 @@ function CartRoute() {
 
 function CheckoutRoute() {
   const navigate = useNavigate()
-  return <CheckoutPage onBackToCart={() => navigate('/cart')} />
+  return (
+    <CheckoutPage
+      onBackToCart={() => navigate('/cart')}
+      onOrderCreated={(order) => navigate('/order-success', { state: { order } })}
+    />
+  )
 }
 
 function App() {
@@ -32,6 +38,7 @@ function App() {
         <Route path="/profile" element={<AuthenticatedProfile />} />
         <Route path="/cart" element={<CartRoute />} />
         <Route path="/checkout" element={<CheckoutRoute />} />
+        <Route path="/order-success" element={<OrderSuccessPage />} />
       </Routes>
     </BrowserRouter>
   )
