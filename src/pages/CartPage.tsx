@@ -3,14 +3,7 @@ import type { FormEvent } from "react";
 import { useCart } from "../contexts/CartContext";
 import { getCartItemKey } from "../types/cart";
 import { availableCoupons } from "../data/coupons";
-
-// định dạng số tiền theo tiền việt
-function formatMoney(amount: number) {
-  return amount.toLocaleString("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  });
-}
+import { formatMoney } from "../utils/format";
 
 // icon thùng rác cho nút xóa sản phẩm
 function TrashIcon() {

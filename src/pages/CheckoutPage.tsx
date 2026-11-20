@@ -1,22 +1,17 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import ShippingForm from "../components/checkout/ShippingForm";
 import { useCart } from "../contexts/CartContext";
 import { getCartItemKey } from "../types/cart";
 import type { PaymentMethod, ShippingInfo } from "../types/order";
+import { formatMoney } from "../utils/format";
+
+const FREE_SHIPPING_THRESHOLD = 1000000;
+const STANDARD_SHIPPING_FEE = 30000;
 
 interface CheckoutPageProps {
   onBackToCart: () => void;
 }
-
-function formatMoney(amount: number) {
-  return amount.toLocaleString("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  });
-}
-
-const FREE_SHIPPING_THRESHOLD = 1000000;
-const STANDARD_SHIPPING_FEE = 30000;
 
 export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
   const {
@@ -92,77 +87,7 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
         <form onSubmit={handleSubmit}>
           <div className="row g-4 align-items-start">
             <div className="col-lg-7 d-flex flex-column gap-3">
-              <section className="card shadow-sm">
-                <div className="card-body">
-                  <h2 className="h5 mb-3">Thông tin giao hàng</h2>
-
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label htmlFor="checkout-fullname" className="form-label">
-                        Họ và tên <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        id="checkout-fullname"
-                        type="text"
-                        className="form-control"
-                        placeholder="Nguyễn Văn A"
-                        value={shippingInfo.fullName}
-                        onChange={(e) =>
-                          setShippingInfo({ ...shippingInfo, fullName: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div className="col-md-6">
-                      <label htmlFor="checkout-phone" className="form-label">
-                        Số điện thoại <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        id="checkout-phone"
-                        type="tel"
-                        className="form-control"
-                        placeholder="0901234567"
-                        value={shippingInfo.phone}
-                        onChange={(e) =>
-                          setShippingInfo({ ...shippingInfo, phone: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div className="col-12">
-                      <label htmlFor="checkout-address" className="form-label">
-                        Địa chỉ nhận hàng <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        id="checkout-address"
-                        type="text"
-                        className="form-control"
-                        placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"
-                        value={shippingInfo.address}
-                        onChange={(e) =>
-                          setShippingInfo({ ...shippingInfo, address: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div className="col-12">
-                      <label htmlFor="checkout-note" className="form-label">
-                        Ghi chú giao hàng
-                      </label>
-                      <textarea
-                        id="checkout-note"
-                        rows={2}
-                        className="form-control"
-                        placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."
-                        value={shippingInfo.note}
-                        onChange={(e) =>
-                          setShippingInfo({ ...shippingInfo, note: e.target.value })
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-              </section>
+              <ShippingForm shippingInfo={shippingInfo} onChange={setShippingInfo} />
 
               <section className="card shadow-sm">
                 <div className="card-body">
