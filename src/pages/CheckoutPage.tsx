@@ -5,6 +5,11 @@ import PaymentMethodSection from "../components/checkout/PaymentMethodSection";
 import ShippingForm from "../components/checkout/ShippingForm";
 import { useCart } from "../contexts/CartContext";
 import type { PaymentMethod, ShippingInfo } from "../types/order";
+import {
+  hasShippingErrors,
+  validateShippingInfo,
+} from "../utils/checkoutValidation";
+import type { ShippingErrors } from "../utils/checkoutValidation";
 
 const FREE_SHIPPING_THRESHOLD = 1000000;
 const STANDARD_SHIPPING_FEE = 30000;
@@ -29,6 +34,7 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
     address: "",
     note: "",
   });
+  const [errors, setErrors] = useState<ShippingErrors>({});
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
   const shippingFee =
@@ -37,8 +43,18 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
       : STANDARD_SHIPPING_FEE;
   const orderTotal = finalTotal + shippingFee;
 
+  function handleShippingChange(nextInfo: ShippingInfo) {
+    setShippingInfo(nextInfo);
+    if (hasShippingErrors(errors)) {
+      setErrors(validateShippingInfo(nextInfo));
+    }
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    const nextErrors = validateShippingInfo(shippingInfo);
+    setErrors(nextErrors);
+    if (hasShippingErrors(nextErrors)) return;
   }
 
   if (selectedItems.length === 0) {
@@ -84,10 +100,14 @@ export default function CheckoutPage({ onBackToCart }: CheckoutPageProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="row g-4 align-items-start">
             <div className="col-lg-7 d-flex flex-column gap-3">
-              <ShippingForm shippingInfo={shippingInfo} onChange={setShippingInfo} />
+              <ShippingForm
+                shippingInfo={shippingInfo}
+                errors={errors}
+                onChange={handleShippingChange}
+              />
               <PaymentMethodSection
                 paymentMethod={paymentMethod}
                 onChange={setPaymentMethod}

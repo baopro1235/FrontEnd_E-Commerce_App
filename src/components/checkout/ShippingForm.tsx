@@ -1,12 +1,18 @@
 import type { ShippingInfo } from "../../types/order";
+import type { ShippingErrors } from "../../utils/checkoutValidation";
 
 interface ShippingFormProps {
   shippingInfo: ShippingInfo;
+  errors: ShippingErrors;
   onChange: (nextInfo: ShippingInfo) => void;
 }
 
 // form nhap thong tin nguoi nhan hang
-export default function ShippingForm({ shippingInfo, onChange }: ShippingFormProps) {
+export default function ShippingForm({
+  shippingInfo,
+  errors,
+  onChange,
+}: ShippingFormProps) {
   return (
     <section className="card shadow-sm">
       <div className="card-body">
@@ -20,11 +26,14 @@ export default function ShippingForm({ shippingInfo, onChange }: ShippingFormPro
             <input
               id="checkout-fullname"
               type="text"
-              className="form-control"
+              className={`form-control ${errors.fullName ? "is-invalid" : ""}`}
               placeholder="Nguyễn Văn A"
               value={shippingInfo.fullName}
               onChange={(e) => onChange({ ...shippingInfo, fullName: e.target.value })}
             />
+            {errors.fullName && (
+              <div className="invalid-feedback">{errors.fullName}</div>
+            )}
           </div>
 
           <div className="col-md-6">
@@ -34,11 +43,14 @@ export default function ShippingForm({ shippingInfo, onChange }: ShippingFormPro
             <input
               id="checkout-phone"
               type="tel"
-              className="form-control"
+              className={`form-control ${errors.phone ? "is-invalid" : ""}`}
               placeholder="0901234567"
               value={shippingInfo.phone}
               onChange={(e) => onChange({ ...shippingInfo, phone: e.target.value })}
             />
+            {errors.phone && (
+              <div className="invalid-feedback">{errors.phone}</div>
+            )}
           </div>
 
           <div className="col-12">
@@ -48,11 +60,14 @@ export default function ShippingForm({ shippingInfo, onChange }: ShippingFormPro
             <input
               id="checkout-address"
               type="text"
-              className="form-control"
+              className={`form-control ${errors.address ? "is-invalid" : ""}`}
               placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"
               value={shippingInfo.address}
               onChange={(e) => onChange({ ...shippingInfo, address: e.target.value })}
             />
+            {errors.address && (
+              <div className="invalid-feedback">{errors.address}</div>
+            )}
           </div>
 
           <div className="col-12">
