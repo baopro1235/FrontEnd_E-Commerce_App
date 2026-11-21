@@ -6,6 +6,7 @@ import ProfilePage from './features/profile/pages/ProfilePage'
 import { useAuth } from './context/AuthContext'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
+import OrderHistoryPage from './pages/OrderHistoryPage'
 import OrderSuccessPage from './pages/OrderSuccessPage'
 
 function AuthenticatedProfile() {
@@ -39,6 +40,7 @@ function App() {
         <Route path="/cart" element={<CartRoute />} />
         <Route path="/checkout" element={<CheckoutRoute />} />
         <Route path="/order-success" element={<OrderSuccessPage />} />
+        <Route path="/orders" element={<OrderHistoryPage />} />
       </Routes>
     </BrowserRouter>
   )
