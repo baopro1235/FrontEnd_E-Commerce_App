@@ -135,3 +135,8 @@ export function createOrder(input: CreateOrderInput): Order {
   saveOrders([newOrder, ...currentOrders]);
   return newOrder;
 }
+
+// tim don hang theo ma don
+export function getOrderById(orderId: string): Order | undefined {
+  return getOrders().find((order) => order.id === orderId);
+}

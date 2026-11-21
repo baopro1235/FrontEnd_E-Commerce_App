@@ -78,6 +78,13 @@ export default function OrderSuccessPage() {
             <div className="d-flex flex-wrap justify-content-center gap-2">
               <button
                 type="button"
+                className="btn btn-outline-primary"
+                onClick={() => navigate(`/orders/${order.id}`)}
+              >
+                Xem chi tiết đơn hàng
+              </button>
+              <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => navigate("/cart")}
               >

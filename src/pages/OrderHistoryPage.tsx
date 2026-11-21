@@ -74,7 +74,11 @@ export default function OrderHistoryPage() {
         ) : (
           <div className="d-flex flex-column gap-3">
             {filteredOrders.map((order) => (
-              <OrderCard key={order.id} order={order} />
+              <OrderCard
+                key={order.id}
+                order={order}
+                onViewDetail={(id) => navigate(`/orders/${id}`)}
+              />
             ))}
           </div>
         )}
