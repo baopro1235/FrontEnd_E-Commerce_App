@@ -58,7 +58,11 @@ export default function OrderHistoryPage() {
               }`}
               onClick={() => setStatusFilter(option.value)}
             >
-              {option.label}
+              {option.label} (
+              {option.value === "all"
+                ? orders.length
+                : orders.filter((o) => o.status === option.value).length}
+              )
             </button>
           ))}
         </div>

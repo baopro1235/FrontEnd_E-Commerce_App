@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
-import { getOrderById } from "../data/orders";
+import { cancelOrder, getOrderById } from "../data/orders";
 import { getCartItemKey } from "../types/cart";
+import type { Order } from "../types/order";
 import { formatMoney, formatOrderDate } from "../utils/format";
 
 // trang chi tiet don hang va thong tin giao nhan
@@ -9,7 +11,19 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const order = id ? getOrderById(id) : undefined;
+  const [order, setOrder] = useState<Order | undefined>(() =>
+    id ? getOrderById(id) : undefined,
+  );
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+
+  function handleConfirmCancel() {
+    if (!order) return;
+    const updated = cancelOrder(order.id);
+    if (updated) {
+      setOrder(updated);
+    }
+    setConfirmingCancel(false);
+  }
 
   if (!order) {
     return (
@@ -160,6 +174,40 @@ export default function OrderDetailPage() {
                     {formatMoney(order.total)}
                   </strong>
                 </div>
+
+                {order.status === "pending" && !confirmingCancel && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger w-100 mt-3"
+                    onClick={() => setConfirmingCancel(true)}
+                  >
+                    Hủy đơn hàng
+                  </button>
+                )}
+
+                {order.status === "pending" && confirmingCancel && (
+                  <div className="alert alert-warning mt-3 mb-0 small">
+                    <div className="fw-medium mb-2">
+                      Bạn chắc chắn muốn hủy đơn hàng này?
+                    </div>
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={handleConfirmCancel}
+                      >
+                        Xác nhận hủy
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm"
+                        onClick={() => setConfirmingCancel(false)}
+                      >
+                        Giữ lại
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </aside>

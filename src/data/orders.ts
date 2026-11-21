@@ -140,3 +140,23 @@ export function createOrder(input: CreateOrderInput): Order {
 export function getOrderById(orderId: string): Order | undefined {
   return getOrders().find((order) => order.id === orderId);
 }
+
+// huy don hang khi dang o trang thai cho xac nhan
+export function cancelOrder(orderId: string): Order | undefined {
+  const orders = getOrders();
+  let updatedOrder: Order | undefined;
+
+  const nextOrders = orders.map((order) => {
+    if (order.id === orderId && order.status === "pending") {
+      updatedOrder = { ...order, status: "cancelled" };
+      return updatedOrder;
+    }
+    return order;
+  });
+
+  if (updatedOrder) {
+    saveOrders(nextOrders);
+  }
+
+  return updatedOrder;
+}
