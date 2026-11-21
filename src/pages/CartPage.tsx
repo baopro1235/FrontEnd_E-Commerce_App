@@ -95,6 +95,9 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
               <p className="fs-5 text-muted mb-0">
                 Giỏ hàng của bạn đang trống
               </p>
+              <small className="text-muted d-block mt-2">
+                Bạn có thể kiểm tra lại các đơn đã đặt ở mục Lịch sử đơn hàng.
+              </small>
             </div>
           </div>
         ) : (

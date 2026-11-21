@@ -1,9 +1,11 @@
 import './App.css'
+import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
+import ShopNavbar from './components/layout/ShopNavbar'
+import { useAuth } from './context/AuthContext'
 import LoginPage from './features/auth/pages/login/LoginPage'
 import RegisterPage from './features/auth/pages/register/RegisterPage'
 import ProfilePage from './features/profile/pages/ProfilePage'
-import { useAuth } from './context/AuthContext'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import OrderDetailPage from './pages/OrderDetailPage'
@@ -15,18 +17,33 @@ function AuthenticatedProfile() {
   return isAuthenticated ? <ProfilePage /> : <Navigate replace to="/login" />
 }
 
+function TransactionLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-vh-100 d-flex flex-column">
+      <ShopNavbar />
+      <div className="flex-grow-1">{children}</div>
+    </div>
+  )
+}
+
 function CartRoute() {
   const navigate = useNavigate()
-  return <CartPage onProceedToCheckout={() => navigate('/checkout')} />
+  return (
+    <TransactionLayout>
+      <CartPage onProceedToCheckout={() => navigate('/checkout')} />
+    </TransactionLayout>
+  )
 }
 
 function CheckoutRoute() {
   const navigate = useNavigate()
   return (
-    <CheckoutPage
-      onBackToCart={() => navigate('/cart')}
-      onOrderCreated={(order) => navigate('/order-success', { state: { order } })}
-    />
+    <TransactionLayout>
+      <CheckoutPage
+        onBackToCart={() => navigate('/cart')}
+        onOrderCreated={(order) => navigate('/order-success', { state: { order } })}
+      />
+    </TransactionLayout>
   )
 }
 
@@ -40,9 +57,30 @@ function App() {
         <Route path="/profile" element={<AuthenticatedProfile />} />
         <Route path="/cart" element={<CartRoute />} />
         <Route path="/checkout" element={<CheckoutRoute />} />
-        <Route path="/order-success" element={<OrderSuccessPage />} />
-        <Route path="/orders" element={<OrderHistoryPage />} />
-        <Route path="/orders/:id" element={<OrderDetailPage />} />
+        <Route
+          path="/order-success"
+          element={
+            <TransactionLayout>
+              <OrderSuccessPage />
+            </TransactionLayout>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <TransactionLayout>
+              <OrderHistoryPage />
+            </TransactionLayout>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <TransactionLayout>
+              <OrderDetailPage />
+            </TransactionLayout>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

@@ -85,6 +85,13 @@ export default function OrderSuccessPage() {
               </button>
               <button
                 type="button"
+                className="btn btn-outline-secondary"
+                onClick={() => navigate("/orders")}
+              >
+                Lịch sử đơn hàng
+              </button>
+              <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => navigate("/cart")}
               >
