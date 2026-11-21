@@ -31,3 +31,11 @@ export interface Order {
   total: number;
   status: OrderStatus;
 }
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Chờ xác nhận",
+  confirmed: "Đã xác nhận",
+  shipping: "Đang giao",
+  completed: "Hoàn thành",
+  cancelled: "Đã hủy",
+};
