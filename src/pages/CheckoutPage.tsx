@@ -81,6 +81,7 @@ export default function CheckoutPage({
     if (hasShippingErrors(nextErrors)) return;
 
     const created = createOrder({
+      userId: user?.id ?? "guest",
       items: selectedItems,
       shippingInfo,
       paymentMethod,

@@ -5,6 +5,7 @@ const ORDERS_STORAGE_KEY = "paint-store-orders";
 const sampleOrders: Order[] = [
   {
     id: "DH-20261118-101",
+    userId: "u1",
     createdAt: "2026-11-18T09:30:00+07:00",
     items: [
       {
@@ -33,6 +34,7 @@ const sampleOrders: Order[] = [
   },
   {
     id: "DH-20261119-204",
+    userId: "guest",
     createdAt: "2026-11-19T15:12:00+07:00",
     items: [
       {
@@ -62,6 +64,7 @@ const sampleOrders: Order[] = [
 ];
 
 export interface CreateOrderInput {
+  userId?: string;
   items: OrderItem[];
   shippingInfo: ShippingInfo;
   paymentMethod: PaymentMethod;
@@ -114,6 +117,7 @@ function generateOrderId(): string {
 export function createOrder(input: CreateOrderInput): Order {
   const newOrder: Order = {
     id: generateOrderId(),
+    userId: input.userId ?? "guest",
     createdAt: new Date().toISOString(),
     items: input.items.map((item) => ({ ...item })),
     shippingInfo: {
@@ -139,6 +143,14 @@ export function createOrder(input: CreateOrderInput): Order {
 // tim don hang theo ma don
 export function getOrderById(orderId: string): Order | undefined {
   return getOrders().find((order) => order.id === orderId);
+}
+
+// loc danh sach don hang theo nguoi dung hien tai
+export function getOrdersByUser(userId?: string): Order[] {
+  const targetUserId = userId ?? "guest";
+  return getOrders().filter(
+    (order) => (order.userId ?? "guest") === targetUserId,
+  );
 }
 
 // huy don hang khi dang o trang thai cho xac nhan

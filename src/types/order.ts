@@ -20,6 +20,7 @@ export type OrderItem = CartItem;
 
 export interface Order {
   id: string;
+  userId?: string;
   createdAt: string;
   items: OrderItem[];
   shippingInfo: ShippingInfo;
