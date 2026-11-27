@@ -1,3 +1,4 @@
+import type { UserAddress } from "../../features/auth/auth.schema";
 import type { ShippingInfo } from "../../types/order";
 import type { ShippingErrors } from "../../utils/checkoutValidation";
 
@@ -5,6 +6,9 @@ interface ShippingFormProps {
   shippingInfo: ShippingInfo;
   errors: ShippingErrors;
   onChange: (nextInfo: ShippingInfo) => void;
+  savedAddresses?: UserAddress[];
+  selectedAddressId?: string;
+  onSelectAddress?: (address: UserAddress) => void;
 }
 
 // form nhap thong tin nguoi nhan hang
@@ -12,11 +16,39 @@ export default function ShippingForm({
   shippingInfo,
   errors,
   onChange,
+  savedAddresses = [],
+  selectedAddressId,
+  onSelectAddress,
 }: ShippingFormProps) {
   return (
     <section className="card shadow-sm">
       <div className="card-body">
         <h2 className="h5 mb-3">Thông tin giao hàng</h2>
+
+        {savedAddresses.length > 0 && onSelectAddress && (
+          <div className="mb-3">
+            <div className="small text-muted mb-2">
+              Chọn nhanh địa chỉ đã lưu:
+            </div>
+            <div className="d-flex flex-wrap gap-2">
+              {savedAddresses.map((addr) => (
+                <button
+                  key={addr.id}
+                  type="button"
+                  className={`btn btn-sm ${
+                    selectedAddressId === addr.id
+                      ? "btn-primary"
+                      : "btn-outline-secondary"
+                  }`}
+                  onClick={() => onSelectAddress(addr)}
+                >
+                  {addr.label}
+                  {addr.isDefault ? " (Mặc định)" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="row g-3">
           <div className="col-md-6">

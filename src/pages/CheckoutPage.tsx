@@ -3,8 +3,10 @@ import type { FormEvent } from "react";
 import OrderSummary from "../components/checkout/OrderSummary";
 import PaymentMethodSection from "../components/checkout/PaymentMethodSection";
 import ShippingForm from "../components/checkout/ShippingForm";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { createOrder } from "../data/orders";
+import type { UserAddress } from "../features/auth/auth.schema";
 import type { Order, PaymentMethod, ShippingInfo } from "../types/order";
 import {
   hasShippingErrors,
@@ -34,12 +36,19 @@ export default function CheckoutPage({
     clearSelectedItems,
   } = useCart();
 
-  const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
-    fullName: "",
-    phone: "",
-    address: "",
+  const { user } = useAuth();
+  const defaultAddress =
+    user?.addresses.find((addr) => addr.isDefault) ?? user?.addresses[0];
+
+  const [shippingInfo, setShippingInfo] = useState<ShippingInfo>(() => ({
+    fullName: user?.fullName ?? "",
+    phone: user?.phone ?? "",
+    address: defaultAddress?.street ?? "",
     note: "",
-  });
+  }));
+  const [selectedAddressId, setSelectedAddressId] = useState<string>(
+    defaultAddress?.id ?? "",
+  );
   const [errors, setErrors] = useState<ShippingErrors>({});
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
@@ -50,6 +59,15 @@ export default function CheckoutPage({
   const orderTotal = finalTotal + shippingFee;
 
   function handleShippingChange(nextInfo: ShippingInfo) {
+    setShippingInfo(nextInfo);
+    if (hasShippingErrors(errors)) {
+      setErrors(validateShippingInfo(nextInfo));
+    }
+  }
+
+  function handleSelectSavedAddress(addr: UserAddress) {
+    setSelectedAddressId(addr.id);
+    const nextInfo = { ...shippingInfo, address: addr.street };
     setShippingInfo(nextInfo);
     if (hasShippingErrors(errors)) {
       setErrors(validateShippingInfo(nextInfo));
@@ -129,6 +147,9 @@ export default function CheckoutPage({
                 shippingInfo={shippingInfo}
                 errors={errors}
                 onChange={handleShippingChange}
+                savedAddresses={user?.addresses ?? []}
+                selectedAddressId={selectedAddressId}
+                onSelectAddress={handleSelectSavedAddress}
               />
               <PaymentMethodSection
                 paymentMethod={paymentMethod}

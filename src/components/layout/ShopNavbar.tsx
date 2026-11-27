@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../contexts/CartContext";
 
 // thanh dieu huong dung chung cho cac trang gio hang va don hang
@@ -6,6 +7,7 @@ export default function ShopNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { totalQuantity } = useCart();
+  const { user, isAuthenticated } = useAuth();
 
   const isCart = location.pathname === "/cart";
   const isCheckout = location.pathname === "/checkout";
@@ -22,7 +24,7 @@ export default function ShopNavbar() {
           Paint Store
         </button>
 
-        <nav className="d-flex flex-wrap gap-2" aria-label="Điều hướng giao dịch">
+        <nav className="d-flex flex-wrap align-items-center gap-2" aria-label="Điều hướng giao dịch">
           <button
             type="button"
             className={`btn btn-sm ${isCart ? "btn-primary" : "btn-outline-secondary"}`}
@@ -44,6 +46,24 @@ export default function ShopNavbar() {
           >
             Lịch sử đơn hàng
           </button>
+
+          {isAuthenticated && user ? (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-dark"
+              onClick={() => navigate("/profile")}
+            >
+              {user.fullName}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => navigate("/login")}
+            >
+              Đăng nhập
+            </button>
+          )}
         </nav>
       </div>
     </header>
