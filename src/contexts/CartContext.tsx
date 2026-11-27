@@ -28,6 +28,8 @@ interface CartContextValue {
   applyCoupon: (code: string) => CouponApplyResult;
   removeCoupon: () => void;
   clearSelectedItems: () => void;
+  removeSelectedItems: () => void;
+  resetSampleCart: () => void;
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
@@ -219,6 +221,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setAppliedCoupon(null);
   }
 
+  // xoa nhanh cac san pham dang duoc tick chon trong gio
+  function removeSelectedItems() {
+    if (selectedKeys.length === 0) return;
+    updateItemsAndPersist((currentItems) =>
+      currentItems.filter((item) => !selectedKeys.includes(getCartItemKey(item))),
+    );
+    setSelectedKeys([]);
+  }
+
+  // khoi phuc gio hang mau de test hoac mua nhanh
+  function resetSampleCart() {
+    const restored = cartItems.map((item) => ({ ...item }));
+    updateItemsAndPersist(() => restored);
+    setSelectedKeys(restored.map(getCartItemKey));
+    setAppliedCoupon(null);
+  }
+
   return (
     <CartContext.Provider
       value={{
@@ -242,6 +261,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         applyCoupon,
         removeCoupon,
         clearSelectedItems,
+        removeSelectedItems,
+        resetSampleCart,
       }}
     >
       {children}

@@ -16,6 +16,9 @@ import type { ShippingErrors } from "../utils/checkoutValidation";
 
 const FREE_SHIPPING_THRESHOLD = 1000000;
 const STANDARD_SHIPPING_FEE = 30000;
+const EXPRESS_SHIPPING_FEE = 50000;
+
+type ShippingMethod = "standard" | "express";
 
 interface CheckoutPageProps {
   onBackToCart: () => void;
@@ -50,12 +53,17 @@ export default function CheckoutPage({
     defaultAddress?.id ?? "",
   );
   const [errors, setErrors] = useState<ShippingErrors>({});
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
   const shippingFee =
-    selectedItems.length === 0 || selectedSubtotal >= FREE_SHIPPING_THRESHOLD
+    selectedItems.length === 0
       ? 0
-      : STANDARD_SHIPPING_FEE;
+      : shippingMethod === "express"
+        ? EXPRESS_SHIPPING_FEE
+        : selectedSubtotal >= FREE_SHIPPING_THRESHOLD
+          ? 0
+          : STANDARD_SHIPPING_FEE;
   const orderTotal = finalTotal + shippingFee;
 
   function handleShippingChange(nextInfo: ShippingInfo) {
@@ -152,6 +160,50 @@ export default function CheckoutPage({
                 selectedAddressId={selectedAddressId}
                 onSelectAddress={handleSelectSavedAddress}
               />
+
+              <section className="card shadow-sm">
+                <div className="card-body">
+                  <h2 className="h5 mb-3">Hình thức giao hàng</h2>
+                  <div className="d-flex flex-column gap-2">
+                    <label className="border rounded p-3 d-flex justify-content-between align-items-center gap-2 cursor-pointer">
+                      <span className="d-flex align-items-center gap-2">
+                        <input
+                          className="form-check-input mt-0"
+                          type="radio"
+                          name="shippingMethod"
+                          checked={shippingMethod === "standard"}
+                          onChange={() => setShippingMethod("standard")}
+                        />
+                        <span>
+                          <span className="fw-medium d-block">Giao hàng tiêu chuẩn (2–3 ngày)</span>
+                          <small className="text-muted">Miễn phí cho đơn từ 1.000.000đ</small>
+                        </span>
+                      </span>
+                      <span className="fw-medium">
+                        {selectedSubtotal >= FREE_SHIPPING_THRESHOLD ? "Miễn phí" : "30.000 ₫"}
+                      </span>
+                    </label>
+
+                    <label className="border rounded p-3 d-flex justify-content-between align-items-center gap-2 cursor-pointer">
+                      <span className="d-flex align-items-center gap-2">
+                        <input
+                          className="form-check-input mt-0"
+                          type="radio"
+                          name="shippingMethod"
+                          checked={shippingMethod === "express"}
+                          onChange={() => setShippingMethod("express")}
+                        />
+                        <span>
+                          <span className="fw-medium d-block">Giao nhanh nội thành (trong ngày)</span>
+                          <small className="text-muted">Ưu tiên giao sớm các thùng sơn</small>
+                        </span>
+                      </span>
+                      <span className="fw-medium">50.000 ₫</span>
+                    </label>
+                  </div>
+                </div>
+              </section>
+
               <PaymentMethodSection
                 paymentMethod={paymentMethod}
                 onChange={setPaymentMethod}

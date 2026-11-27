@@ -45,6 +45,8 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
     removeItem,
     applyCoupon,
     removeCoupon,
+    removeSelectedItems,
+    resetSampleCart,
   } = useCart();
 
   const [couponInput, setCouponInput] = useState("");
@@ -92,12 +94,19 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
         {items.length === 0 ? (
           <div className="card text-center py-5 shadow-sm">
             <div className="card-body">
-              <p className="fs-5 text-muted mb-0">
+              <p className="fs-5 text-muted mb-2">
                 Giỏ hàng của bạn đang trống
               </p>
-              <small className="text-muted d-block mt-2">
-                Bạn có thể kiểm tra lại các đơn đã đặt ở mục Lịch sử đơn hàng.
+              <small className="text-muted d-block mb-3">
+                Bạn có thể kiểm tra các đơn đã đặt ở mục Lịch sử đơn hàng hoặc khôi phục giỏ mẫu.
               </small>
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm"
+                onClick={resetSampleCart}
+              >
+                Khôi phục sản phẩm mẫu
+              </button>
             </div>
           </div>
         ) : (
@@ -120,9 +129,20 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                       Chọn tất cả ({items.length} sản phẩm)
                     </label>
                   </div>
-                  <small className="text-muted">
-                    Đã chọn: {selectedItems.length} sản phẩm
-                  </small>
+                  <div className="d-flex align-items-center gap-3">
+                    <small className="text-muted">
+                      Đã chọn: {selectedItems.length} sản phẩm
+                    </small>
+                    {selectedItems.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm py-0"
+                        onClick={removeSelectedItems}
+                      >
+                        Xóa đã chọn
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
