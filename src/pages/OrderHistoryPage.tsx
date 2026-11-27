@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import OrderCard from "../components/orders/OrderCard";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../contexts/CartContext";
 import { getOrdersByUser } from "../data/orders";
 import { ORDER_STATUS_LABELS } from "../types/order";
-import type { OrderStatus } from "../types/order";
+import type { Order, OrderStatus } from "../types/order";
 import { formatMoney } from "../utils/format";
 
 type FilterStatus = "all" | OrderStatus;
@@ -22,13 +23,32 @@ const FILTER_OPTIONS: { value: FilterStatus; label: string }[] = [
 export default function OrderHistoryPage() {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const orders = getOrdersByUser(user?.id);
-  const filteredOrders =
-    statusFilter === "all"
-      ? orders
-      : orders.filter((order) => order.status === statusFilter);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredOrders = orders.filter((order) => {
+    const matchesStatus =
+      statusFilter === "all" || order.status === statusFilter;
+    if (!matchesStatus) return false;
+    if (!normalizedQuery) return true;
+
+    const matchesId = order.id.toLowerCase().includes(normalizedQuery);
+    const matchesName = order.shippingInfo.fullName
+      .toLowerCase()
+      .includes(normalizedQuery);
+    const matchesItem = order.items.some((item) =>
+      item.name.toLowerCase().includes(normalizedQuery),
+    );
+    return matchesId || matchesName || matchesItem;
+  });
+
+  function handleReorder(order: Order) {
+    order.items.forEach((item) => addToCart(item));
+    navigate("/cart");
+  }
 
   const activeCount = orders.filter(
     (o) => o.status === "pending" || o.status === "confirmed" || o.status === "shipping",
@@ -104,6 +124,17 @@ export default function OrderHistoryPage() {
           </div>
         </div>
 
+        <div className="mb-3">
+          <input
+            type="search"
+            className="form-control"
+            placeholder="Tìm theo mã đơn (DH-...), tên người nhận hoặc tên sơn..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Tìm kiếm đơn hàng"
+          />
+        </div>
+
         <div className="d-flex flex-wrap gap-2 mb-4">
           {FILTER_OPTIONS.map((option) => (
             <button
@@ -140,6 +171,7 @@ export default function OrderHistoryPage() {
                 key={order.id}
                 order={order}
                 onViewDetail={(id) => navigate(`/orders/${id}`)}
+                onReorder={handleReorder}
               />
             ))}
           </div>

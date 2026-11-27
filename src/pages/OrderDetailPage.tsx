@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
+import { useCart } from "../contexts/CartContext";
 import { cancelOrder, getOrderById } from "../data/orders";
 import { getCartItemKey } from "../types/cart";
 import type { Order } from "../types/order";
@@ -10,11 +11,18 @@ import { formatMoney, formatOrderDate } from "../utils/format";
 export default function OrderDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { addToCart } = useCart();
 
   const [order, setOrder] = useState<Order | undefined>(() =>
     id ? getOrderById(id) : undefined,
   );
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+
+  function handleReorder() {
+    if (!order) return;
+    order.items.forEach((item) => addToCart(item));
+    navigate("/cart");
+  }
 
   function handleConfirmCancel() {
     if (!order) return;
@@ -174,6 +182,14 @@ export default function OrderDetailPage() {
                     {formatMoney(order.total)}
                   </strong>
                 </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary w-100 mt-3"
+                  onClick={handleReorder}
+                >
+                  Mua lại đơn này
+                </button>
 
                 {order.status === "pending" && !confirmingCancel && (
                   <button

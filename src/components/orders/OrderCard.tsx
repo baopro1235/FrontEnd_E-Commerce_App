@@ -5,10 +5,15 @@ import OrderStatusBadge from "./OrderStatusBadge";
 interface OrderCardProps {
   order: Order;
   onViewDetail?: (orderId: string) => void;
+  onReorder?: (order: Order) => void;
 }
 
 // the tom tat mot don hang trong danh sach
-export default function OrderCard({ order, onViewDetail }: OrderCardProps) {
+export default function OrderCard({
+  order,
+  onViewDetail,
+  onReorder,
+}: OrderCardProps) {
   const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const firstItem = order.items[0];
 
@@ -43,6 +48,15 @@ export default function OrderCard({ order, onViewDetail }: OrderCardProps) {
               <div className="small text-muted">Tổng tiền</div>
               <strong className="text-primary">{formatMoney(order.total)}</strong>
             </div>
+            {onReorder && (
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                onClick={() => onReorder(order)}
+              >
+                Mua lại
+              </button>
+            )}
             {onViewDetail && (
               <button
                 type="button"
