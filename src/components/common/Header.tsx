@@ -79,7 +79,13 @@ function Header({ currentPath = "/" }: HeaderProps) {
                 >
                     Sản phẩm
                 </a>
-                <a href="/categories" onClick={(e) => handleNavClick(e, "/categories")}>Danh mục</a>
+                <a
+                    href="/categories"
+                    className={currentPath === "/categories" ? "active" : ""}
+                    onClick={(e) => handleNavClick(e, "/categories")}
+                >
+                    Danh mục
+                </a>
                 <a href="/about" onClick={(e) => handleNavClick(e, "/about")}>Giới thiệu</a>
                 <a href="/contact" onClick={(e) => handleNavClick(e, "/contact")}>Liên hệ</a>
             </nav>

@@ -4,6 +4,7 @@ import HomePage from "./pages/HomePage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import CartPage from "./pages/CartPage";
+import CategoriesPage from "./pages/CategoriesPage";
 import { CartProvider } from "./context/CartContext";
 
 function App() {
@@ -49,6 +50,11 @@ function App() {
         // Trang giỏ hàng: /cart
         if (currentPath === "/cart") {
             return <CartPage />;
+        }
+
+        // Trang danh mục: /categories
+        if (currentPath === "/categories") {
+            return <CategoriesPage />;
         }
 
         // Mặc định: Trang chủ

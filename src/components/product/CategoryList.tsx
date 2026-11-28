@@ -1,38 +1,26 @@
-
+import { useEffect, useState } from "react";
+import type { Category } from "../../types/Category";
+import { getCategories, fallbackCategories } from "../../api/categoryService";
 import "./CategoryList.css";
 
-const categories = [
-    {
-        id: 1,
-        name: "Sơn nội thất",
-        description: "Làm đẹp không gian bên trong",
-        color: "interior",
-        label: "INTERIOR",
-    },
-    {
-        id: 2,
-        name: "Sơn ngoại thất",
-        description: "Bảo vệ vẻ đẹp bên ngoài",
-        color: "exterior",
-        label: "EXTERIOR",
-    },
-    {
-        id: 3,
-        name: "Sơn lót",
-        description: "Tăng độ bám dính cho bề mặt",
-        color: "primer",
-        label: "PRIMER",
-    },
-    {
-        id: 4,
-        name: "Sơn chuyên dụng",
-        description: "Giải pháp cho nhiều vật liệu",
-        color: "special",
-        label: "SPECIAL",
-    },
-];
-
 function CategoryList() {
+    const [categories, setCategories] = useState<Category[]>(fallbackCategories);
+
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const data = await getCategories();
+                if (data && data.length > 0) {
+                    setCategories(data);
+                }
+            } catch (err) {
+                console.warn("Lỗi tải danh mục:", err);
+            }
+        };
+
+        fetchCategories();
+    }, []);
+
     const handleCategoryClick = (e: React.MouseEvent, categoryName: string) => {
         e.preventDefault();
         window.dispatchEvent(
@@ -50,6 +38,22 @@ function CategoryList() {
                     <h2>Khám phá các dòng sơn</h2>
                     <p>Lựa chọn sản phẩm phù hợp với nhu cầu của bạn.</p>
                 </div>
+                <a
+                    href="/categories"
+                    style={{
+                        color: "#ea580c",
+                        fontWeight: 600,
+                        fontSize: "14px",
+                        textDecoration: "none",
+                        alignSelf: "center",
+                    }}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent("navigate", { detail: "/categories" }));
+                    }}
+                >
+                    Xem tất cả danh mục →
+                </a>
             </div>
 
             <div className="category-grid">
@@ -60,10 +64,10 @@ function CategoryList() {
                         key={category.id}
                         onClick={(e) => handleCategoryClick(e, category.name)}
                     >
-                        <div className={`category-visual ${category.color}`}>
+                        <div className={`category-visual ${category.color || "interior"}`}>
                             <div className="paint-can">
                                 <div className="paint-can-lid"></div>
-                                <span>{category.label}</span>
+                                <span>{category.label || category.name.slice(0, 8).toUpperCase()}</span>
                             </div>
                         </div>
 
@@ -71,7 +75,7 @@ function CategoryList() {
                             <h3>{category.name}</h3>
                             <p>{category.description}</p>
                             <span className="category-link">
-                                Khám phá <span aria-hidden="true">→</span>
+                                Khám phá {category.productCount ? `(${category.productCount}+ sản phẩm)` : ""} <span aria-hidden="true">→</span>
                             </span>
                         </div>
                     </a>
