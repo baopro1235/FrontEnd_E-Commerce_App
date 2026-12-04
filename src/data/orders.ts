@@ -1,4 +1,10 @@
-import type { Order, OrderItem, PaymentMethod, ShippingInfo } from "../types/order";
+import type {
+  Order,
+  OrderItem,
+  PaymentMethod,
+  ShippingInfo,
+  ShippingMethod,
+} from "../types/order";
 
 const ORDERS_STORAGE_KEY = "paint-store-orders";
 
@@ -24,6 +30,7 @@ const sampleOrders: Order[] = [
       address: "125 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh",
       note: "Giao giờ hành chính",
     },
+    shippingMethod: "standard",
     paymentMethod: "cod",
     couponCode: "SON10",
     subtotal: 1300000,
@@ -53,6 +60,7 @@ const sampleOrders: Order[] = [
       address: "48 Lê Lợi, Quận Hải Châu, Đà Nẵng",
       note: "",
     },
+    shippingMethod: "standard",
     paymentMethod: "bank_transfer",
     couponCode: null,
     subtotal: 1850000,
@@ -67,6 +75,7 @@ export interface CreateOrderInput {
   userId?: string;
   items: OrderItem[];
   shippingInfo: ShippingInfo;
+  shippingMethod?: ShippingMethod;
   paymentMethod: PaymentMethod;
   couponCode: string | null;
   subtotal: number;
@@ -126,6 +135,7 @@ export function createOrder(input: CreateOrderInput): Order {
       address: input.shippingInfo.address.trim(),
       note: input.shippingInfo.note.trim(),
     },
+    shippingMethod: input.shippingMethod ?? "standard",
     paymentMethod: input.paymentMethod,
     couponCode: input.couponCode,
     subtotal: input.subtotal,
@@ -145,6 +155,18 @@ export function getOrderById(orderId: string): Order | undefined {
   return getOrders().find((order) => order.id === orderId);
 }
 
+// tim don hang theo ma va dung tai khoan dang xem
+export function getOrderByIdForUser(
+  orderId: string,
+  userId?: string,
+): Order | undefined {
+  const targetUserId = userId ?? "guest";
+  return getOrders().find(
+    (order) =>
+      order.id === orderId && (order.userId ?? "guest") === targetUserId,
+  );
+}
+
 // loc danh sach don hang theo nguoi dung hien tai
 export function getOrdersByUser(userId?: string): Order[] {
   const targetUserId = userId ?? "guest";
@@ -154,12 +176,17 @@ export function getOrdersByUser(userId?: string): Order[] {
 }
 
 // huy don hang khi dang o trang thai cho xac nhan
-export function cancelOrder(orderId: string): Order | undefined {
+export function cancelOrder(
+  orderId: string,
+  userId?: string,
+): Order | undefined {
   const orders = getOrders();
   let updatedOrder: Order | undefined;
 
   const nextOrders = orders.map((order) => {
-    if (order.id === orderId && order.status === "pending") {
+    const matchesUser =
+      userId === undefined || (order.userId ?? "guest") === userId;
+    if (order.id === orderId && matchesUser && order.status === "pending") {
       updatedOrder = { ...order, status: "cancelled" };
       return updatedOrder;
     }

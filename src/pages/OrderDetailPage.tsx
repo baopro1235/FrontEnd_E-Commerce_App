@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
-import { cancelOrder, getOrderById } from "../data/orders";
+import { cancelOrder, getOrderByIdForUser } from "../data/orders";
 import { getCartItemKey } from "../types/cart";
+import { SHIPPING_METHOD_LABELS } from "../types/order";
 import type { Order } from "../types/order";
 import { formatMoney, formatOrderDate } from "../utils/format";
 
@@ -11,12 +13,23 @@ import { formatMoney, formatOrderDate } from "../utils/format";
 export default function OrderDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { addToCart } = useCart();
 
-  const [order, setOrder] = useState<Order | undefined>(() =>
-    id ? getOrderById(id) : undefined,
+  const currentUserId = user?.id ?? "guest";
+  const rawOrder = id ? getOrderByIdForUser(id, user?.id) : undefined;
+  const [updatedOrder, setUpdatedOrder] = useState<Order | null>(null);
+  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(
+    null,
   );
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
+
+  const order =
+    updatedOrder &&
+    updatedOrder.id === id &&
+    (updatedOrder.userId ?? "guest") === currentUserId
+      ? updatedOrder
+      : rawOrder;
+  const confirmingCancel = Boolean(order && confirmingOrderId === order.id);
 
   function handleReorder() {
     if (!order) return;
@@ -26,11 +39,11 @@ export default function OrderDetailPage() {
 
   function handleConfirmCancel() {
     if (!order) return;
-    const updated = cancelOrder(order.id);
+    const updated = cancelOrder(order.id, currentUserId);
     if (updated) {
-      setOrder(updated);
+      setUpdatedOrder(updated);
     }
-    setConfirmingCancel(false);
+    setConfirmingOrderId(null);
   }
 
   if (!order) {
@@ -41,7 +54,7 @@ export default function OrderDetailPage() {
             <div className="card-body">
               <h1 className="h4 mb-2">Không tìm thấy đơn hàng</h1>
               <p className="text-muted mb-3">
-                Mã đơn hàng không tồn tại hoặc đã bị xóa.
+                Mã đơn hàng không tồn tại hoặc không thuộc tài khoản hiện tại.
               </p>
               <button
                 type="button"
@@ -61,6 +74,8 @@ export default function OrderDetailPage() {
     order.paymentMethod === "cod"
       ? "Thanh toán khi nhận hàng (COD)"
       : "Chuyển khoản ngân hàng";
+  const shippingLabel =
+    SHIPPING_METHOD_LABELS[order.shippingMethod ?? "standard"];
 
   return (
     <main className="py-4">
@@ -135,6 +150,9 @@ export default function OrderDetailPage() {
                     </>
                   )}
 
+                  <div className="col-sm-4 text-muted">Hình thức giao</div>
+                  <div className="col-sm-8">{shippingLabel}</div>
+
                   <div className="col-sm-4 text-muted">Thanh toán</div>
                   <div className="col-sm-8">{paymentLabel}</div>
                 </div>
@@ -195,7 +213,7 @@ export default function OrderDetailPage() {
                   <button
                     type="button"
                     className="btn btn-outline-danger w-100 mt-3"
-                    onClick={() => setConfirmingCancel(true)}
+                    onClick={() => setConfirmingOrderId(order.id)}
                   >
                     Hủy đơn hàng
                   </button>
@@ -217,7 +235,7 @@ export default function OrderDetailPage() {
                       <button
                         type="button"
                         className="btn btn-outline-secondary btn-sm"
-                        onClick={() => setConfirmingCancel(false)}
+                        onClick={() => setConfirmingOrderId(null)}
                       >
                         Giữ lại
                       </button>

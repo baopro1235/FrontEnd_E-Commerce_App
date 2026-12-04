@@ -7,7 +7,12 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { createOrder } from "../data/orders";
 import type { UserAddress } from "../features/auth/auth.schema";
-import type { Order, PaymentMethod, ShippingInfo } from "../types/order";
+import type {
+  Order,
+  PaymentMethod,
+  ShippingInfo,
+  ShippingMethod,
+} from "../types/order";
 import {
   hasShippingErrors,
   validateShippingInfo,
@@ -17,8 +22,6 @@ import type { ShippingErrors } from "../utils/checkoutValidation";
 const FREE_SHIPPING_THRESHOLD = 1000000;
 const STANDARD_SHIPPING_FEE = 30000;
 const EXPRESS_SHIPPING_FEE = 50000;
-
-type ShippingMethod = "standard" | "express";
 
 interface CheckoutPageProps {
   onBackToCart: () => void;
@@ -92,6 +95,7 @@ export default function CheckoutPage({
       userId: user?.id ?? "guest",
       items: selectedItems,
       shippingInfo,
+      shippingMethod,
       paymentMethod,
       couponCode: appliedCoupon ? appliedCoupon.code : null,
       subtotal: selectedSubtotal,

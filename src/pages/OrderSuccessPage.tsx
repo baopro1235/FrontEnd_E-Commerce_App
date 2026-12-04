@@ -1,5 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
-import { getOrders } from "../data/orders";
+import { useAuth } from "../context/AuthContext";
+import { getOrdersByUser } from "../data/orders";
+import { SHIPPING_METHOD_LABELS } from "../types/order";
 import type { Order } from "../types/order";
 import { formatMoney, formatOrderDate } from "../utils/format";
 
@@ -11,9 +13,10 @@ interface OrderSuccessLocationState {
 export default function OrderSuccessPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const state = location.state as OrderSuccessLocationState | null;
-  const order = state?.order ?? getOrders()[0];
+  const order = state?.order ?? getOrdersByUser(user?.id)[0];
 
   if (!order) {
     return (
@@ -40,6 +43,8 @@ export default function OrderSuccessPage() {
     order.paymentMethod === "cod"
       ? "Thanh toán khi nhận hàng (COD)"
       : "Chuyển khoản ngân hàng";
+  const shippingLabel =
+    SHIPPING_METHOD_LABELS[order.shippingMethod ?? "standard"];
 
   return (
     <main className="py-5">
@@ -64,6 +69,9 @@ export default function OrderSuccessPage() {
 
                 <div className="col-sm-4 text-muted">Địa chỉ giao</div>
                 <div className="col-sm-8">{order.shippingInfo.address}</div>
+
+                <div className="col-sm-4 text-muted">Giao hàng</div>
+                <div className="col-sm-8">{shippingLabel}</div>
 
                 <div className="col-sm-4 text-muted">Thanh toán</div>
                 <div className="col-sm-8">{paymentLabel}</div>

@@ -2,6 +2,8 @@ import type { CartItem } from "./cart";
 
 export type PaymentMethod = "cod" | "bank_transfer";
 
+export type ShippingMethod = "standard" | "express";
+
 export type OrderStatus =
   | "pending"
   | "confirmed"
@@ -24,6 +26,7 @@ export interface Order {
   createdAt: string;
   items: OrderItem[];
   shippingInfo: ShippingInfo;
+  shippingMethod?: ShippingMethod;
   paymentMethod: PaymentMethod;
   couponCode: string | null;
   subtotal: number;
@@ -32,6 +35,11 @@ export interface Order {
   total: number;
   status: OrderStatus;
 }
+
+export const SHIPPING_METHOD_LABELS: Record<ShippingMethod, string> = {
+  standard: "Giao hàng tiêu chuẩn (2–3 ngày)",
+  express: "Giao nhanh nội thành (trong ngày)",
+};
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Chờ xác nhận",
