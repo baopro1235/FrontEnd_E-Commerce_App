@@ -28,6 +28,18 @@ body {
   width: auto;
 }
 
+.quantity-input {
+  width: 58px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.quantity-input::-webkit-inner-spin-button,
+.quantity-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .item-line-total {
   min-width: 115px;
 }

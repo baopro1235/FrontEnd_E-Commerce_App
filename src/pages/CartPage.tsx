@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import PaintCoverageEstimator from "../components/cart/PaintCoverageEstimator";
 import { useCart } from "../contexts/CartContext";
 import { getCartItemKey } from "../types/cart";
 import { availableCoupons } from "../data/coupons";
@@ -219,12 +220,28 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                                   >
                                     −
                                   </button>
-                                  <span
-                                    className="input-group-text bg-white px-3"
-                                    aria-live="polite"
-                                  >
-                                    {item.quantity}
-                                  </span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={999}
+                                    className="form-control text-center quantity-input"
+                                    aria-label={`nhập số lượng ${item.name}`}
+                                    value={item.quantity}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    onChange={(e) => {
+                                      const next = Number.parseInt(
+                                        e.target.value,
+                                        10,
+                                      );
+                                      if (
+                                        Number.isSafeInteger(next) &&
+                                        next >= 1 &&
+                                        next <= 999
+                                      ) {
+                                        updateQuantity(item, next);
+                                      }
+                                    }}
+                                  />
                                   <button
                                     type="button"
                                     className="btn btn-outline-secondary"
@@ -247,6 +264,8 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                   );
                 })}
               </div>
+
+              <PaintCoverageEstimator items={selectedItems} />
             </section>
 
             <aside className="col-lg-4">
