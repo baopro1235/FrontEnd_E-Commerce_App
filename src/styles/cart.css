@@ -39,3 +39,25 @@ body {
 .cursor-pointer {
   cursor: pointer;
 }
+
+.order-timeline-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media print {
+  body {
+    background-color: #ffffff;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+  }
+}

@@ -14,7 +14,7 @@ export default function ShopNavbar() {
   const isOrders = location.pathname.startsWith("/orders");
 
   return (
-    <header className="bg-white border-bottom shadow-sm">
+    <header className="bg-white border-bottom shadow-sm d-print-none">
       <div className="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <button
           type="button"

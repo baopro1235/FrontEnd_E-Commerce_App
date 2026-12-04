@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
+import OrderTimeline from "../components/orders/OrderTimeline";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { cancelOrder, getOrderByIdForUser } from "../data/orders";
@@ -80,6 +81,13 @@ export default function OrderDetailPage() {
   return (
     <main className="py-4">
       <div className="container">
+        <div className="d-none d-print-block mb-3 border-bottom pb-2">
+          <div className="fw-bold fs-5">HÓA ĐƠN BÁN HÀNG — PAINT STORE</div>
+          <div className="small text-muted">
+            Mã đơn: {order.id} · Ngày đặt: {formatOrderDate(order.createdAt)}
+          </div>
+        </div>
+
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <div>
             <div className="d-flex align-items-center gap-2 mb-1">
@@ -90,14 +98,25 @@ export default function OrderDetailPage() {
               Đặt lúc: {formatOrderDate(order.createdAt)}
             </p>
           </div>
-          <button
-            type="button"
-            className="btn btn-outline-secondary btn-sm"
-            onClick={() => navigate("/orders")}
-          >
-            ← Quay lại lịch sử đơn
-          </button>
+          <div className="d-flex gap-2 d-print-none">
+            <button
+              type="button"
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => window.print()}
+            >
+              In hóa đơn
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => navigate("/orders")}
+            >
+              ← Quay lại lịch sử đơn
+            </button>
+          </div>
         </div>
+
+        <OrderTimeline status={order.status} />
 
         <div className="row g-4 align-items-start">
           <div className="col-lg-7 d-flex flex-column gap-3">
@@ -201,47 +220,49 @@ export default function OrderDetailPage() {
                   </strong>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn btn-primary w-100 mt-3"
-                  onClick={handleReorder}
-                >
-                  Mua lại đơn này
-                </button>
-
-                {order.status === "pending" && !confirmingCancel && (
+                <div className="d-print-none">
                   <button
                     type="button"
-                    className="btn btn-outline-danger w-100 mt-3"
-                    onClick={() => setConfirmingOrderId(order.id)}
+                    className="btn btn-primary w-100 mt-3"
+                    onClick={handleReorder}
                   >
-                    Hủy đơn hàng
+                    Mua lại đơn này
                   </button>
-                )}
 
-                {order.status === "pending" && confirmingCancel && (
-                  <div className="alert alert-warning mt-3 mb-0 small">
-                    <div className="fw-medium mb-2">
-                      Bạn chắc chắn muốn hủy đơn hàng này?
+                  {order.status === "pending" && !confirmingCancel && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger w-100 mt-3"
+                      onClick={() => setConfirmingOrderId(order.id)}
+                    >
+                      Hủy đơn hàng
+                    </button>
+                  )}
+
+                  {order.status === "pending" && confirmingCancel && (
+                    <div className="alert alert-warning mt-3 mb-0 small">
+                      <div className="fw-medium mb-2">
+                        Bạn chắc chắn muốn hủy đơn hàng này?
+                      </div>
+                      <div className="d-flex gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={handleConfirmCancel}
+                        >
+                          Xác nhận hủy
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary btn-sm"
+                          onClick={() => setConfirmingOrderId(null)}
+                        >
+                          Giữ lại
+                        </button>
+                      </div>
                     </div>
-                    <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        onClick={handleConfirmCancel}
-                      >
-                        Xác nhận hủy
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary btn-sm"
-                        onClick={() => setConfirmingOrderId(null)}
-                      >
-                        Giữ lại
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           </aside>
