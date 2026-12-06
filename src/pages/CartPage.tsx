@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import { saveOrderApi } from "../api/authService";
 import "./CartPage.css";
 
 const DEFAULT_IMAGE = "/images/interior-paint.svg";
 
 function CartPage() {
     const { cartItems, removeFromCart, updateQuantity, clearCart, totalAmount, totalItems } = useCart();
+    const { currentUser } = useAuth();
 
     const [couponCode, setCouponCode] = useState("");
     const [discountAmount, setDiscountAmount] = useState(0);
@@ -18,12 +21,22 @@ function CartPage() {
 
     // Form đặt hàng
     const [orderForm, setOrderForm] = useState({
-        fullName: "",
-        phone: "",
+        fullName: currentUser?.fullName || "",
+        phone: currentUser?.phone || "",
         address: "",
         note: "",
         paymentMethod: "cod",
     });
+
+    useEffect(() => {
+        if (currentUser) {
+            setOrderForm((prev) => ({
+                ...prev,
+                fullName: prev.fullName || currentUser.fullName || "",
+                phone: prev.phone || currentUser.phone || "",
+            }));
+        }
+    }, [currentUser]);
 
     const handleNavigate = (path: string) => {
         window.dispatchEvent(new CustomEvent("navigate", { detail: path }));
@@ -48,7 +61,7 @@ function CartPage() {
     const finalTotal = Math.max(0, totalAmount + shippingFee - discountAmount);
 
     // Xử lý gửi đơn hàng
-    const handleOrderSubmit = (e: React.FormEvent) => {
+    const handleOrderSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!orderForm.fullName || !orderForm.phone || !orderForm.address) {
             alert("Vui lòng điền đầy đủ Họ tên, Số điện thoại và Địa chỉ nhận hàng!");
@@ -57,6 +70,28 @@ function CartPage() {
 
         const newId = "DH-" + Math.floor(100000 + Math.random() * 900000);
         setCreatedOrderId(newId);
+
+        // Lưu đơn hàng vào hệ thống
+        await saveOrderApi({
+            id: newId,
+            userId: currentUser?.id,
+            fullName: orderForm.fullName,
+            phone: orderForm.phone,
+            address: orderForm.address,
+            note: orderForm.note,
+            paymentMethod: orderForm.paymentMethod === "cod" ? "Thanh toán khi nhận hàng (COD)" : "Chuyển khoản ngân hàng",
+            items: cartItems.map((item) => ({
+                id: item.product.id,
+                name: item.product.name,
+                price: item.product.price,
+                quantity: item.quantity,
+                image: item.product.image,
+            })),
+            totalAmount: finalTotal,
+            status: "Đang xử lý",
+            createdAt: new Date().toISOString(),
+        });
+
         setIsOrderSuccess(true);
         clearCart();
     };

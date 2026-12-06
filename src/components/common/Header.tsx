@@ -1,5 +1,6 @@
 
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 import "./Header.css";
 
 interface HeaderProps {
@@ -8,6 +9,7 @@ interface HeaderProps {
 
 function Header({ currentPath = "/" }: HeaderProps) {
     const { totalItems } = useCart();
+    const { currentUser, isLoggedIn, logout } = useAuth();
 
     const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
         e.preventDefault();
@@ -49,7 +51,37 @@ function Header({ currentPath = "/" }: HeaderProps) {
 
                 {/* User and Cart */}
                 <div className="header-actions">
-                    <a href="/login" onClick={(e) => handleNavClick(e, "/login")}>Tài khoản</a>
+                    {isLoggedIn && currentUser ? (
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <a
+                                href="/profile"
+                                style={{ fontWeight: 600, color: "#ea580c", textDecoration: "none" }}
+                                onClick={(e) => handleNavClick(e, "/profile")}
+                            >
+                                👤 {currentUser.fullName}
+                            </a>
+                            <button
+                                type="button"
+                                onClick={logout}
+                                style={{
+                                    background: "none",
+                                    border: "none",
+                                    color: "#9ca3af",
+                                    fontSize: "12px",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                }}
+                                title="Đăng xuất"
+                            >
+                                (Thoát)
+                            </button>
+                        </div>
+                    ) : (
+                        <a href="/login" onClick={(e) => handleNavClick(e, "/login")}>
+                            👤 Đăng nhập
+                        </a>
+                    )}
+
                     <a
                         href="/cart"
                         className="cart-btn-link"

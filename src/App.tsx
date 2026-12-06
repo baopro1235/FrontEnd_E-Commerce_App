@@ -5,7 +5,10 @@ import ProductsPage from "./pages/ProductsPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import CartPage from "./pages/CartPage";
 import CategoriesPage from "./pages/CategoriesPage";
+import AuthPage from "./pages/AuthPage";
+import ProfilePage from "./pages/ProfilePage";
 import { CartProvider } from "./context/CartContext";
+import { AuthProvider } from "./context/AuthContext";
 
 function App() {
     const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -57,17 +60,29 @@ function App() {
             return <CategoriesPage />;
         }
 
+        // Trang đăng nhập / đăng ký: /login hoặc /register
+        if (currentPath === "/login" || currentPath === "/register") {
+            return <AuthPage />;
+        }
+
+        // Trang thông tin cá nhân: /profile
+        if (currentPath === "/profile") {
+            return <ProfilePage />;
+        }
+
         // Mặc định: Trang chủ
         return <HomePage />;
     };
 
     return (
-        <CartProvider>
-            <div className="app-container">
-                <Header currentPath={currentPath} />
-                {renderContent()}
-            </div>
-        </CartProvider>
+        <AuthProvider>
+            <CartProvider>
+                <div className="app-container">
+                    <Header currentPath={currentPath} />
+                    {renderContent()}
+                </div>
+            </CartProvider>
+        </AuthProvider>
     );
 }
 
