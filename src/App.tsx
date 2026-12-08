@@ -2,7 +2,8 @@ import './App.css'
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
 import ShopNavbar from './components/layout/ShopNavbar'
-import { useAuth } from './context/AuthContext'
+import { Toaster } from './components/ui/toast'
+import ForgotPasswordPage from './features/auth/pages/forgot-password/ForgotPasswordPage'
 import LoginPage from './features/auth/pages/login/LoginPage'
 import RegisterPage from './features/auth/pages/register/RegisterPage'
 import ProfilePage from './features/profile/pages/ProfilePage'
@@ -11,11 +12,7 @@ import CheckoutPage from './pages/CheckoutPage'
 import OrderDetailPage from './pages/OrderDetailPage'
 import OrderHistoryPage from './pages/OrderHistoryPage'
 import OrderSuccessPage from './pages/OrderSuccessPage'
-
-function AuthenticatedProfile() {
-  const { isAuthenticated } = useAuth()
-  return isAuthenticated ? <ProfilePage /> : <Navigate replace to="/login" />
-}
+import ProtectedRoute from './routes/ProtectedRoute'
 
 function TransactionLayout({ children }: { children: ReactNode }) {
   return (
@@ -53,8 +50,11 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate replace to="/cart" />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/profile" element={<AuthenticatedProfile />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
         <Route path="/cart" element={<CartRoute />} />
         <Route path="/checkout" element={<CheckoutRoute />} />
         <Route
@@ -82,6 +82,7 @@ function App() {
           }
         />
       </Routes>
+      <Toaster timeout={10000} />
     </BrowserRouter>
   )
 }
