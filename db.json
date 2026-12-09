@@ -105,27 +105,8 @@
       "productCount": 5
     }
   ],
-  "users": [
-    {
-      "id": "1",
-      "fullName": "Nguyễn Văn Bảo",
-      "email": "baopro@gmail.com",
-      "password": "123",
-      "phone": "0987654321",
-      "role": "customer",
-      "createdAt": "2026-11-20T10:00:00Z"
-    }
-  ],
+  "users": [],
   "carts": [],
   "orders": [],
-  "addresses": [
-    {
-      "id": "1",
-      "userId": "1",
-      "receiverName": "Nguyễn Văn Bảo",
-      "phone": "0987654321",
-      "address": "Số 45, Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
-      "isDefault": true
-    }
-  ]
+  "addresses": []
 }

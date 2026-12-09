@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import "./HomePage.css";
 import CategoryList from "../components/product/CategoryList";
 import FeaturedProducts from "../components/product/FeatureProducts";
@@ -8,9 +8,9 @@ function HomePage() {
         <main className="home-page">
             <section className="hero-banner">
                 <div className="hero-content">
-          <span className="hero-label">
-            PAINT SHOP - COLOR YOUR LIFE
-          </span>
+                    <span className="hero-label">
+                        PAINT SHOP - COLOR YOUR LIFE
+                    </span>
 
                     <h1>
                         Sắc màu hoàn hảo
@@ -24,16 +24,9 @@ function HomePage() {
                         phù hợp cho mọi công trình.
                     </p>
 
-                    <a
-                        href="/products"
-                        className="hero-button"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            window.dispatchEvent(new CustomEvent("navigate", { detail: "/products" }));
-                        }}
-                    >
+                    <Link to="/products" className="hero-button">
                         Khám phá sản phẩm
-                    </a>
+                    </Link>
                 </div>
 
                 <div className="hero-decoration">

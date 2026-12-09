@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Product } from "../types/Product";
 import { getProductBySlug, getProducts } from "../api/productService";
-import { useCart } from "../context/CartContext";
 import ProductCard from "../components/product/ProductCard";
 import "./ProductDetailPage.css";
 
-interface ProductDetailPageProps {
-    slug: string;
-}
-
 const DEFAULT_IMAGE = "/images/interior-paint.svg";
 
-function ProductDetailPage({ slug }: ProductDetailPageProps) {
-    const { addToCart } = useCart();
+function ProductDetailPage() {
+    const { slug = "" } = useParams();
+    const navigate = useNavigate();
+
     const [product, setProduct] = useState<Product | null>(null);
     const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
@@ -22,15 +20,23 @@ function ProductDetailPage({ slug }: ProductDetailPageProps) {
     const [imgSrc, setImgSrc] = useState(DEFAULT_IMAGE);
 
     useEffect(() => {
+        let isMounted = true;
+
         const loadProductData = async () => {
             setLoading(true);
+            setQuantity(1);
+            setCartMessage("");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
             try {
                 const found = await getProductBySlug(slug);
+                if (!isMounted) return;
                 setProduct(found);
+
                 if (found) {
                     setImgSrc(found.image || DEFAULT_IMAGE);
-                    // Lấy sản phẩm cùng danh mục
                     const allProducts = await getProducts();
+                    if (!isMounted) return;
                     const related = allProducts.filter(
                         (p) => p.category === found.category && String(p.id) !== String(found.id)
                     );
@@ -39,31 +45,30 @@ function ProductDetailPage({ slug }: ProductDetailPageProps) {
             } catch (err) {
                 console.error("Lỗi tải thông tin sản phẩm:", err);
             } finally {
-                setLoading(false);
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
         loadProductData();
-        setQuantity(1);
-        setCartMessage("");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }, [slug]);
 
-    const handleNavigate = (path: string) => {
-        window.dispatchEvent(new CustomEvent("navigate", { detail: path }));
-    };
+        return () => {
+            isMounted = false;
+        };
+    }, [slug]);
 
     const handleAddToCart = () => {
         if (!product) return;
-        addToCart(product, quantity);
-        setCartMessage(`✓ Đã thêm ${quantity} thùng "${product.name}" vào giỏ hàng!`);
+        // TODO (feat/cart): nối addToCart từ CartContext chung của nhóm vào đây
+        setCartMessage(`✓ Đã chọn ${quantity} thùng "${product.name}"!`);
         setTimeout(() => setCartMessage(""), 4000);
     };
 
     const handleBuyNow = () => {
         if (!product) return;
-        addToCart(product, quantity);
-        handleNavigate("/cart");
+        // TODO (feat/cart): nối addToCart từ CartContext chung của nhóm trước khi chuyển sang /cart
+        navigate("/cart");
     };
 
     if (loading) {
@@ -88,7 +93,7 @@ function ProductDetailPage({ slug }: ProductDetailPageProps) {
                         type="button"
                         className="btn-buy-now"
                         style={{ maxWidth: "240px", margin: "0 auto" }}
-                        onClick={() => handleNavigate("/products")}
+                        onClick={() => navigate("/products")}
                     >
                         Quay lại danh sách sản phẩm
                     </button>
@@ -105,13 +110,9 @@ function ProductDetailPage({ slug }: ProductDetailPageProps) {
         <main className="product-detail-page">
             {/* Breadcrumbs */}
             <nav className="breadcrumbs" aria-label="Breadcrumb">
-                <a href="/" onClick={(e) => { e.preventDefault(); handleNavigate("/"); }}>
-                    Trang chủ
-                </a>
+                <Link to="/">Trang chủ</Link>
                 <span className="separator">/</span>
-                <a href="/products" onClick={(e) => { e.preventDefault(); handleNavigate("/products"); }}>
-                    Sản phẩm
-                </a>
+                <Link to="/products">Sản phẩm</Link>
                 <span className="separator">/</span>
                 <span className="current">{product.name}</span>
             </nav>

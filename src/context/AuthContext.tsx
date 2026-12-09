@@ -1,99 +1,204 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { User } from "../types/User";
-import { loginApi, registerApi } from "../api/authService";
 
-const AUTH_STORAGE_KEY = "paint_shop_current_user";
+import {
+    createContext,
+    useContext,
+    useCallback,
+    useState,
+    type ReactNode,
+} from "react";
 
-interface AuthContextType {
-    currentUser: User | null;
-    isLoggedIn: boolean;
-    login: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
-    register: (userData: Omit<User, "id">) => Promise<{ success: boolean; message?: string }>;
-    logout: () => void;
-    updateProfile: (updated: Partial<User>) => void;
+import type {
+    AuthUser,
+    RegisterAccountInput,
+    UserAddressInput,
+} from "../features/auth/auth.schema";
+import { mockApi } from "../services/userService";
+
+interface LoginInput {
+    email: string;
+    password: string;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+interface AuthContextType {
+    user: AuthUser | null;
+    isAuthenticated: boolean;
+    logoutPending: boolean;
+    clearLogoutPending: () => void;
+    loading: boolean;
+    login: (credentials: LoginInput) => Promise<void>;
+    register: (data: RegisterAccountInput) => Promise<void>;
+    logout: () => void;
+    updateUser: (
+        fields: Partial<Pick<AuthUser, "fullName" | "phone">>,
+    ) => Promise<void>;
+    addAddress: (address: UserAddressInput) => Promise<void>;
+    updateAddress: (
+        addressId: string,
+        address: UserAddressInput,
+    ) => Promise<void>;
+    removeAddress: (addressId: string) => Promise<void>;
+    setDefaultAddress: (addressId: string) => Promise<void>;
+    changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+    requestPasswordReset: (email: string) => Promise<string>;
+    verifyPasswordResetCode: (email: string, code: string) => Promise<string>;
+    resetPassword: (
+        email: string,
+        resetToken: string,
+        newPassword: string,
+    ) => Promise<void>;
+}
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [currentUser, setCurrentUser] = useState<User | null>(() => {
-        try {
-            const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-            return saved ? JSON.parse(saved) : null;
-        } catch {
-            return null;
-        }
-    });
+const AuthContext = createContext<AuthContextType | null>(null);
 
-    useEffect(() => {
-        try {
-            if (currentUser) {
-                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentUser));
-            } else {
-                localStorage.removeItem(AUTH_STORAGE_KEY);
-            }
-        } catch (err) {
-            console.error("Lỗi lưu user vào localStorage:", err);
-        }
-    }, [currentUser]);
+function restoreUser(): AuthUser | null {
+    try {
+        const savedUser = localStorage.getItem("auth_user");
+        const savedToken = localStorage.getItem("auth_token");
 
-    const login = async (email: string, pass: string) => {
-        try {
-            const user = await loginApi(email, pass);
-            if (user) {
-                setCurrentUser(user);
-                return { success: true };
-            }
-            return { success: false, message: "Email hoặc mật khẩu không chính xác!" };
-        } catch {
-            return { success: false, message: "Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại!" };
+        if (savedUser && savedToken) {
+            return JSON.parse(savedUser) as AuthUser;
         }
+    } catch {
+        localStorage.removeItem("auth_user");
+        localStorage.removeItem("auth_token");
+    }
+
+    localStorage.removeItem("auth_user");
+    localStorage.removeItem("auth_token");
+    return null;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [user, setUser] = useState<AuthUser | null>(restoreUser);
+    const [logoutPending, setLogoutPending] = useState(false);
+    const clearLogoutPending = useCallback(() => setLogoutPending(false), []);
+
+    const login = async (credentials: LoginInput) => {
+        const { token, user: userData } = await mockApi.login(credentials);
+
+        localStorage.setItem("auth_token", token);
+        localStorage.setItem("auth_user", JSON.stringify(userData));
+
+        setLogoutPending(false);
+        setUser(userData);
     };
 
-    const register = async (userData: Omit<User, "id">) => {
-        try {
-            const newUser = await registerApi(userData);
-            if (newUser) {
-                setCurrentUser(newUser);
-                return { success: true };
-            }
-            return { success: false, message: "Đăng ký không thành công!" };
-        } catch {
-            return { success: false, message: "Lỗi kết nối. Vui lòng thử lại!" };
-        }
+    const register = async (formData: RegisterAccountInput) => {
+        const { token, user: userData } = await mockApi.register(formData);
+
+        localStorage.setItem("auth_token", token);
+        localStorage.setItem("auth_user", JSON.stringify(userData));
+
+        setLogoutPending(false);
+        setUser(userData);
     };
 
     const logout = () => {
-        setCurrentUser(null);
-        window.dispatchEvent(new CustomEvent("navigate", { detail: "/" }));
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("auth_user");
+
+        setLogoutPending(true);
+        setUser(null);
     };
 
-    const updateProfile = (updated: Partial<User>) => {
-        if (!currentUser) return;
-        const merged = { ...currentUser, ...updated };
-        setCurrentUser(merged);
+    const updateUser = async (
+        updatedFields: Partial<Pick<AuthUser, "fullName" | "phone">>,
+    ) => {
+        if (!user) {
+            throw new Error("Người dùng chưa đăng nhập");
+        }
+
+        const updatedUser = await mockApi.updateProfile(user.id, updatedFields);
+
+        localStorage.setItem("auth_user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
     };
+
+    const updateAddresses = async (
+        update: (userId: string) => Promise<AuthUser>,
+    ) => {
+        if (!user) {
+            throw new Error("Người dùng chưa đăng nhập");
+        }
+
+        const updatedUser = await update(user.id);
+        localStorage.setItem("auth_user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
+    };
+
+    const addAddress = (address: UserAddressInput) =>
+        updateAddresses((userId) => mockApi.addAddress(userId, address));
+
+    const updateAddress = (addressId: string, address: UserAddressInput) =>
+        updateAddresses((userId) =>
+            mockApi.updateAddress(userId, addressId, address),
+        );
+
+    const removeAddress = (addressId: string) =>
+        updateAddresses((userId) => mockApi.removeAddress(userId, addressId));
+
+    const setDefaultAddress = (addressId: string) =>
+        updateAddresses((userId) => mockApi.setDefaultAddress(userId, addressId));
+
+    const changePassword = async (
+        currentPassword: string,
+        newPassword: string,
+    ) => {
+        if (!user) {
+            throw new Error("Người dùng chưa đăng nhập");
+        }
+
+        await mockApi.changePassword(user.id, { currentPassword, newPassword });
+    };
+
+    const requestPasswordReset = async (email: string) => {
+        const { demoCode } = await mockApi.requestPasswordReset(email);
+        return demoCode;
+    };
+
+    const verifyPasswordResetCode = (email: string, code: string) =>
+        mockApi.verifyPasswordResetCode(email, code);
+
+    const resetPassword = (
+        email: string,
+        resetToken: string,
+        newPassword: string,
+    ) => mockApi.resetPassword(email, resetToken, newPassword);
 
     return (
         <AuthContext.Provider
             value={{
-                currentUser,
-                isLoggedIn: !!currentUser,
+                user,
+                isAuthenticated: !!user,
+                logoutPending,
+                clearLogoutPending,
+                loading: false,
                 login,
                 register,
                 logout,
-                updateProfile,
+                updateUser,
+                addAddress,
+                updateAddress,
+                removeAddress,
+                setDefaultAddress,
+                changePassword,
+                requestPasswordReset,
+                verifyPasswordResetCode,
+                resetPassword,
             }}
         >
             {children}
         </AuthContext.Provider>
     );
-};
+}
 
-export const useAuth = (): AuthContextType => {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
     const context = useContext(AuthContext);
+
     if (!context) {
-        throw new Error("useAuth phải được sử dụng bên trong AuthProvider");
+        throw new Error("useAuth must be used within AuthProvider");
     }
+
     return context;
-};
+}

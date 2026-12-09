@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import type { Category } from "../../types/Category";
 import { getCategories, fallbackCategories } from "../../api/categoryService";
 import "./CategoryList.css";
@@ -21,15 +22,6 @@ function CategoryList() {
         fetchCategories();
     }, []);
 
-    const handleCategoryClick = (e: React.MouseEvent, categoryName: string) => {
-        e.preventDefault();
-        window.dispatchEvent(
-            new CustomEvent("navigate", {
-                detail: `/products?category=${encodeURIComponent(categoryName)}`,
-            })
-        );
-    };
-
     return (
         <section className="category-section">
             <div className="category-heading">
@@ -38,8 +30,8 @@ function CategoryList() {
                     <h2>Khám phá các dòng sơn</h2>
                     <p>Lựa chọn sản phẩm phù hợp với nhu cầu của bạn.</p>
                 </div>
-                <a
-                    href="/categories"
+                <Link
+                    to="/categories"
                     style={{
                         color: "#ea580c",
                         fontWeight: 600,
@@ -47,22 +39,17 @@ function CategoryList() {
                         textDecoration: "none",
                         alignSelf: "center",
                     }}
-                    onClick={(e) => {
-                        e.preventDefault();
-                        window.dispatchEvent(new CustomEvent("navigate", { detail: "/categories" }));
-                    }}
                 >
                     Xem tất cả danh mục →
-                </a>
+                </Link>
             </div>
 
             <div className="category-grid">
                 {categories.map((category) => (
-                    <a
-                        href={`/products?category=${encodeURIComponent(category.name)}`}
+                    <Link
+                        to={`/products?category=${encodeURIComponent(category.name)}`}
                         className="category-card"
                         key={category.id}
-                        onClick={(e) => handleCategoryClick(e, category.name)}
                     >
                         <div className={`category-visual ${category.color || "interior"}`}>
                             <div className="paint-can">
@@ -78,7 +65,7 @@ function CategoryList() {
                                 Khám phá {category.productCount ? `(${category.productCount}+ sản phẩm)` : ""} <span aria-hidden="true">→</span>
                             </span>
                         </div>
-                    </a>
+                    </Link>
                 ))}
             </div>
         </section>

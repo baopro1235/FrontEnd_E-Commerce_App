@@ -1,68 +1,74 @@
-
-import { useCart } from "../../context/CartContext";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./Header.css";
 
-interface HeaderProps {
-    currentPath?: string;
-}
+function Header() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { user, isAuthenticated, logout } = useAuth();
+    const [searchKeyword, setSearchKeyword] = useState("");
 
-function Header({ currentPath = "/" }: HeaderProps) {
-    const { totalItems } = useCart();
-    const { currentUser, isLoggedIn, logout } = useAuth();
+    const currentPath = location.pathname;
 
-    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("navigate", { detail: path }));
+    const handleSearch = () => {
+        const trimmed = searchKeyword.trim();
+        if (trimmed) {
+            navigate(`/products?search=${encodeURIComponent(trimmed)}`);
+        } else {
+            navigate("/products");
+        }
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate("/");
     };
 
     return (
         <header className="header">
             <div className="header-container">
                 {/* Logo */}
-                <a
-                    href="/"
-                    className="header-logo"
-                    onClick={(e) => handleNavClick(e, "/")}
-                >
+                <Link to="/" className="header-logo">
                     PAINT SHOP
-                </a>
+                </Link>
 
                 {/* Search */}
                 <div className="header-search">
                     <input
                         type="text"
                         placeholder="Tìm kiếm sản phẩm sơn..."
+                        value={searchKeyword}
+                        onChange={(e) => setSearchKeyword(e.target.value)}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
-                                window.dispatchEvent(new CustomEvent("navigate", { detail: "/products" }));
+                                handleSearch();
                             }
                         }}
                     />
-                    <button
-                        type="button"
-                        onClick={() => {
-                            window.dispatchEvent(new CustomEvent("navigate", { detail: "/products" }));
-                        }}
-                    >
+                    <button type="button" onClick={handleSearch}>
                         Tìm kiếm
                     </button>
                 </div>
 
                 {/* User and Cart */}
                 <div className="header-actions">
-                    {isLoggedIn && currentUser ? (
+                    {isAuthenticated && user ? (
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                            <a
-                                href="/profile"
-                                style={{ fontWeight: 600, color: "#ea580c", textDecoration: "none" }}
-                                onClick={(e) => handleNavClick(e, "/profile")}
+                            <Link
+                                to="/profile"
+                                style={{
+                                    fontWeight: 600,
+                                    color: "#ea580c",
+                                    textDecoration: "none",
+                                }}
                             >
-                                👤 {currentUser.fullName}
-                            </a>
+                                👤 {user.fullName}
+                            </Link>
+
                             <button
                                 type="button"
-                                onClick={logout}
+                                onClick={handleLogout}
                                 style={{
                                     background: "none",
                                     border: "none",
@@ -77,49 +83,41 @@ function Header({ currentPath = "/" }: HeaderProps) {
                             </button>
                         </div>
                     ) : (
-                        <a href="/login" onClick={(e) => handleNavClick(e, "/login")}>
+                        <Link to="/login">
                             👤 Đăng nhập
-                        </a>
+                        </Link>
                     )}
 
-                    <a
-                        href="/cart"
-                        className="cart-btn-link"
-                        onClick={(e) => handleNavClick(e, "/cart")}
-                    >
+                    {/* TODO (feat/cart): hiển thị badge số lượng sản phẩm từ CartContext của nhóm */}
+                    <Link to="/cart" className="cart-btn-link">
                         🛒 Giỏ hàng
-                        {totalItems > 0 && (
-                            <span className="cart-badge">{totalItems}</span>
-                        )}
-                    </a>
+                    </Link>
                 </div>
             </div>
 
             {/* Navigation */}
             <nav className="header-nav">
-                <a
-                    href="/"
-                    className={currentPath === "/" ? "active" : ""}
-                    onClick={(e) => handleNavClick(e, "/")}
-                >
+                <Link to="/" className={currentPath === "/" ? "active" : ""}>
                     Trang chủ
-                </a>
-                <a
-                    href="/products"
+                </Link>
+
+                <Link
+                    to="/products"
                     className={currentPath.startsWith("/products") ? "active" : ""}
-                    onClick={(e) => handleNavClick(e, "/products")}
                 >
                     Sản phẩm
-                </a>
-                <a
-                    href="/categories"
+                </Link>
+
+                <Link
+                    to="/categories"
                     className={currentPath === "/categories" ? "active" : ""}
-                    onClick={(e) => handleNavClick(e, "/categories")}
                 >
                     Danh mục
-                </a>
-                <a href="/about" onClick={(e) => handleNavClick(e, "/about")}>Giới thiệu</a>
-                <a href="/contact" onClick={(e) => handleNavClick(e, "/contact")}>Liên hệ</a>
+                </Link>
+
+                <Link to="/about">Giới thiệu</Link>
+
+                <Link to="/contact">Liên hệ</Link>
             </nav>
         </header>
     );

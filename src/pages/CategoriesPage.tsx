@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Category } from "../types/Category";
 import { getCategories, fallbackCategories } from "../api/categoryService";
 import "./CategoriesPage.css";
@@ -31,6 +32,7 @@ const CATEGORY_HIGHLIGHTS: Record<string, string[]> = {
 };
 
 function CategoriesPage() {
+    const navigate = useNavigate();
     const [categories, setCategories] = useState<Category[]>(fallbackCategories);
     const [loading, setLoading] = useState(true);
 
@@ -52,11 +54,7 @@ function CategoriesPage() {
     }, []);
 
     const handleSelectCategory = (categoryName: string) => {
-        window.dispatchEvent(
-            new CustomEvent("navigate", {
-                detail: `/products?category=${encodeURIComponent(categoryName)}`,
-            })
-        );
+        navigate(`/products?category=${encodeURIComponent(categoryName)}`);
     };
 
     return (

@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import type { Product } from "../../types/Product";
 import "./ProductCard.css";
 
@@ -10,23 +10,17 @@ interface ProductCardProps {
 const DEFAULT_IMAGE = "/images/interior-paint.svg";
 
 function ProductCard({ product }: ProductCardProps) {
+    const navigate = useNavigate();
     const [imgSrc, setImgSrc] = useState(product.image || DEFAULT_IMAGE);
 
-    const handleDetailClick = (e: React.MouseEvent) => {
-        e.preventDefault();
-        window.dispatchEvent(
-            new CustomEvent("navigate", {
-                detail: `/products/${product.slug || product.id}`,
-            })
-        );
-    };
+    const detailPath = `/products/${product.slug || product.id}`;
 
     return (
         <article className="product-card">
             <div
                 className="product-card-image"
                 style={{ cursor: "pointer" }}
-                onClick={handleDetailClick}
+                onClick={() => navigate(detailPath)}
             >
                 <img
                     src={imgSrc}
@@ -51,7 +45,7 @@ function ProductCard({ product }: ProductCardProps) {
                 <h3
                     className="product-name"
                     style={{ cursor: "pointer" }}
-                    onClick={handleDetailClick}
+                    onClick={() => navigate(detailPath)}
                 >
                     {product.name}
                 </h3>
@@ -77,13 +71,12 @@ function ProductCard({ product }: ProductCardProps) {
                     )}
                 </div>
 
-                <a
-                    href={`/products/${product.slug || product.id}`}
+                <Link
+                    to={detailPath}
                     className="product-detail-button"
-                    onClick={handleDetailClick}
                 >
                     Xem chi tiết
-                </a>
+                </Link>
             </div>
         </article>
     );

@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { Product } from "../types/Product";
 import { getProducts } from "../api/productService";
 import { products as fallbackProducts } from "../data/products";
@@ -15,30 +16,32 @@ const CATEGORIES = [
 
 const BRANDS = ["Tất cả", "Dulux", "Jotun", "Nippon", "Kova"];
 
+type SortOption = "default" | "price-asc" | "price-desc";
+
+function resolveCategoryParam(catParam: string | null): string {
+    if (!catParam) return "Tất cả";
+    const matched = CATEGORIES.find(
+        (c) =>
+            c.toLowerCase() === catParam.toLowerCase() ||
+            (catParam === "1" && c === "Sơn nội thất") ||
+            (catParam === "2" && c === "Sơn ngoại thất") ||
+            (catParam === "3" && c === "Sơn lót") ||
+            (catParam === "4" && c === "Sơn chuyên dụng")
+    );
+    return matched || "Tất cả";
+}
+
 function ProductsPage() {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
 
-    // Filters state
-    const [searchKeyword, setSearchKeyword] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState(() => {
-        const params = new URLSearchParams(window.location.search);
-        const catParam = params.get("category");
-        if (catParam) {
-            const matched = CATEGORIES.find(
-                (c) =>
-                    c.toLowerCase() === catParam.toLowerCase() ||
-                    (catParam === "1" && c === "Sơn nội thất") ||
-                    (catParam === "2" && c === "Sơn ngoại thất") ||
-                    (catParam === "3" && c === "Sơn lót") ||
-                    (catParam === "4" && c === "Sơn chuyên dụng")
-            );
-            if (matched) return matched;
-        }
-        return "Tất cả";
-    });
+    // Filters state synced with URL query params
+    const selectedCategory = resolveCategoryParam(searchParams.get("category"));
+    const searchQueryFromUrl = searchParams.get("search") || "";
+    const [searchInput, setSearchInput] = useState(searchQueryFromUrl);
     const [selectedBrand, setSelectedBrand] = useState("Tất cả");
-    const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
+    const [sortBy, setSortBy] = useState<SortOption>("default");
 
     useEffect(() => {
         const fetchAllProducts = async () => {
@@ -61,13 +64,34 @@ function ProductsPage() {
         fetchAllProducts();
     }, []);
 
+    const handleCategoryChange = (cat: string) => {
+        const next = new URLSearchParams(searchParams);
+        if (cat === "Tất cả") {
+            next.delete("category");
+        } else {
+            next.set("category", cat);
+        }
+        setSearchParams(next);
+    };
+
+    const handleSearchChange = (value: string) => {
+        setSearchInput(value);
+        const next = new URLSearchParams(searchParams);
+        if (value.trim() === "") {
+            next.delete("search");
+        } else {
+            next.set("search", value);
+        }
+        setSearchParams(next, { replace: true });
+    };
+
     // Filter & sort logic
     const filteredProducts = useMemo(() => {
         let result = [...products];
 
-        // Tìm kiếm theo từ khóa
-        if (searchKeyword.trim() !== "") {
-            const keyword = searchKeyword.toLowerCase().trim();
+        const activeSearch = searchInput.trim() || searchQueryFromUrl.trim();
+        if (activeSearch !== "") {
+            const keyword = activeSearch.toLowerCase();
             result = result.filter(
                 (p) =>
                     p.name.toLowerCase().includes(keyword) ||
@@ -94,13 +118,13 @@ function ProductsPage() {
         }
 
         return result;
-    }, [products, searchKeyword, selectedCategory, selectedBrand, sortBy]);
+    }, [products, searchInput, searchQueryFromUrl, selectedCategory, selectedBrand, sortBy]);
 
     const handleResetFilters = () => {
-        setSearchKeyword("");
-        setSelectedCategory("Tất cả");
+        setSearchInput("");
         setSelectedBrand("Tất cả");
         setSortBy("default");
+        setSearchParams({});
     };
 
     return (
@@ -128,8 +152,8 @@ function ProductsPage() {
                             type="text"
                             className="filter-search-input"
                             placeholder="Tên sản phẩm, hãng..."
-                            value={searchKeyword}
-                            onChange={(e) => setSearchKeyword(e.target.value)}
+                            value={searchInput}
+                            onChange={(e) => handleSearchChange(e.target.value)}
                         />
                     </div>
 
@@ -142,7 +166,7 @@ function ProductsPage() {
                                     key={cat}
                                     type="button"
                                     className={`filter-chip-btn ${selectedCategory === cat ? "active" : ""}`}
-                                    onClick={() => setSelectedCategory(cat)}
+                                    onClick={() => handleCategoryChange(cat)}
                                 >
                                     {cat}
                                 </button>
@@ -181,7 +205,7 @@ function ProductsPage() {
                                 id="sort-price"
                                 className="sort-select"
                                 value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value as any)}
+                                onChange={(e) => setSortBy(e.target.value as SortOption)}
                             >
                                 <option value="default">Mặc định</option>
                                 <option value="price-asc">Giá: Thấp đến cao</option>
