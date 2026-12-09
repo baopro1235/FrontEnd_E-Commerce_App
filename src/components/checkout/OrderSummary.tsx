@@ -10,6 +10,7 @@ interface OrderSummaryProps {
   discountAmount: number;
   shippingFee: number;
   orderTotal: number;
+  submitting?: boolean;
 }
 
 // hien thi tom tat san pham va tong tien don hang
@@ -21,6 +22,7 @@ export default function OrderSummary({
   discountAmount,
   shippingFee,
   orderTotal,
+  submitting = false,
 }: OrderSummaryProps) {
   return (
     <div className="card shadow-sm">
@@ -76,8 +78,22 @@ export default function OrderSummary({
           <strong className="fs-5 text-primary">{formatMoney(orderTotal)}</strong>
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">
-          Xác nhận đặt hàng
+        <button
+          type="submit"
+          className="btn btn-primary w-100"
+          disabled={submitting}
+        >
+          {submitting ? (
+            <>
+              <span
+                className="spinner-border spinner-border-sm me-2"
+                aria-hidden="true"
+              />
+              Đang xử lý đơn hàng...
+            </>
+          ) : (
+            "Xác nhận đặt hàng"
+          )}
         </button>
       </div>
     </div>

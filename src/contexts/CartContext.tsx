@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { cartItems } from "../data/cartItems";
-import { availableCoupons } from "../data/coupons";
+import { validateCouponCode } from "../services/couponService";
 import { getCartItemKey } from "../types/cart";
 import type { CartItem, Coupon, CouponApplyResult } from "../types/cart";
 
@@ -25,7 +25,7 @@ interface CartContextValue {
   addToCart: (item: CartItem) => void;
   updateQuantity: (item: CartItem, quantity: number) => void;
   removeItem: (item: CartItem) => void;
-  applyCoupon: (code: string) => CouponApplyResult;
+  applyCoupon: (code: string) => Promise<CouponApplyResult>;
   removeCoupon: () => void;
   clearSelectedItems: () => void;
   removeSelectedItems: () => void;
@@ -190,30 +190,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const discountAmount = calculateDiscount(appliedCoupon, selectedSubtotal);
   const finalTotal = Math.max(0, selectedSubtotal - discountAmount);
 
-  function applyCoupon(code: string): CouponApplyResult {
-    const normalized = code.trim().toUpperCase();
-    if (!normalized) {
-      return { ok: false, message: "Vui lòng nhập mã giảm giá" };
-    }
+  // gọi service kiểm tra mã giảm giá và áp dung vào giỏ
+  async function applyCoupon(code: string): Promise<CouponApplyResult> {
+    const { coupon, result } = await validateCouponCode(
+      code,
+      selectedItems.length,
+      selectedSubtotal,
+    );
 
-    if (selectedItems.length === 0) {
-      return { ok: false, message: "Vui lòng chọn ít nhất 1 sản phẩm trước khi áp dụng mã" };
+    if (coupon) {
+      setAppliedCoupon(coupon);
     }
-
-    const found = availableCoupons.find((coupon) => coupon.code === normalized);
-    if (!found) {
-      return { ok: false, message: "Mã giảm giá không hợp lệ hoặc đã hết hạn" };
-    }
-
-    if (selectedSubtotal < found.minOrder) {
-      return {
-        ok: false,
-        message: `Đơn hàng cần tối thiểu ${found.minOrder.toLocaleString("vi-VN")} đ để dùng mã ${found.code}`,
-      };
-    }
-
-    setAppliedCoupon(found);
-    return { ok: true, message: `Đã áp dụng mã ${found.code}: ${found.description}` };
+    return result;
   }
 
   function removeCoupon() {
