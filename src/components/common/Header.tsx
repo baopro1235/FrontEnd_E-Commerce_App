@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../contexts/CartContext";
 import "./Header.css";
 
 function Header() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user, isAuthenticated, logout } = useAuth();
+    const { totalQuantity } = useCart();
     const [searchKeyword, setSearchKeyword] = useState("");
 
     const currentPath = location.pathname;
@@ -26,7 +28,7 @@ function Header() {
     };
 
     return (
-        <header className="header">
+        <header className="header d-print-none">
             <div className="header-container">
                 {/* Logo */}
                 <Link to="/" className="header-logo">
@@ -88,9 +90,11 @@ function Header() {
                         </Link>
                     )}
 
-                    {/* TODO (feat/cart): hiển thị badge số lượng sản phẩm từ CartContext của nhóm */}
                     <Link to="/cart" className="cart-btn-link">
                         🛒 Giỏ hàng
+                        {totalQuantity > 0 && (
+                            <span className="cart-badge">{totalQuantity}</span>
+                        )}
                     </Link>
                 </div>
             </div>
@@ -113,6 +117,13 @@ function Header() {
                     className={currentPath === "/categories" ? "active" : ""}
                 >
                     Danh mục
+                </Link>
+
+                <Link
+                    to="/orders"
+                    className={currentPath.startsWith("/orders") ? "active" : ""}
+                >
+                    Đơn hàng
                 </Link>
 
                 <Link to="/about">Giới thiệu</Link>

@@ -1,0 +1,84 @@
+body {
+  background-color: #f8f9fa;
+  color: #212529;
+}
+
+.paint-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 0.5rem;
+  border: 1px solid #dee2e6;
+  background-color: #f1f3f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #495057;
+  font-weight: 600;
+}
+
+.paint-thumbnail {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid #dee2e6;
+  background-color: #f1f3f5;
+}
+
+.paint-placeholder small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #6c757d;
+}
+
+.quantity-group {
+  width: auto;
+}
+
+.quantity-input {
+  width: 58px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.quantity-input::-webkit-inner-spin-button,
+.quantity-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.item-line-total {
+  min-width: 115px;
+}
+
+.coupon-chip {
+  font-size: 0.75rem;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.order-timeline-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media print {
+  body {
+    background-color: #ffffff;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+  }
+}

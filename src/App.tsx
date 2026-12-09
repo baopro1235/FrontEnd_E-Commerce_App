@@ -1,16 +1,36 @@
 import './App.css';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import Header from './components/common/Header';
-import HomePage from './pages/HomePage';
-import ProductsPage from './pages/ProductsPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import CategoriesPage from './pages/CategoriesPage';
+import { Toaster } from './components/ui/toast';
 import ForgotPasswordPage from './features/auth/pages/forgot-password/ForgotPasswordPage';
 import LoginPage from './features/auth/pages/login/LoginPage';
 import RegisterPage from './features/auth/pages/register/RegisterPage';
 import ProfilePage from './features/profile/pages/ProfilePage';
+import CartPage from './pages/CartPage';
+import CategoriesPage from './pages/CategoriesPage';
+import CheckoutPage from './pages/CheckoutPage';
+import HomePage from './pages/HomePage';
+import OrderDetailPage from './pages/OrderDetailPage';
+import OrderHistoryPage from './pages/OrderHistoryPage';
+import OrderSuccessPage from './pages/OrderSuccessPage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import ProductsPage from './pages/ProductsPage';
 import ProtectedRoute from './routes/ProtectedRoute';
-import { Toaster } from './components/ui/toast';
+
+function CartRoute() {
+  const navigate = useNavigate();
+  return <CartPage onProceedToCheckout={() => navigate('/checkout')} />;
+}
+
+function CheckoutRoute() {
+  const navigate = useNavigate();
+  return (
+    <CheckoutPage
+      onBackToCart={() => navigate('/cart')}
+      onOrderCreated={(order) => navigate('/order-success', { state: { order } })}
+    />
+  );
+}
 
 function App() {
   return (
@@ -28,6 +48,11 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
+          <Route path="/cart" element={<CartRoute />} />
+          <Route path="/checkout" element={<CheckoutRoute />} />
+          <Route path="/order-success" element={<OrderSuccessPage />} />
+          <Route path="/orders" element={<OrderHistoryPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
         </Routes>
         <Toaster timeout={10000} />
       </div>
