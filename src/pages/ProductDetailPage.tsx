@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useCart } from "../contexts/CartContext";
+import type { CartItem } from "../types/cart";
 import type { Product } from "../types/Product";
 import { getProductBySlug, getProducts } from "../api/productService";
 import ProductCard from "../components/product/ProductCard";
@@ -7,9 +9,24 @@ import "./ProductDetailPage.css";
 
 const DEFAULT_IMAGE = "/images/interior-paint.svg";
 
+// chuyen du lieu san pham sang CartItem de them vao gio
+function toCartItem(product: Product, quantity: number): CartItem {
+    return {
+        productId: product.id,
+        name: product.name,
+        brand: product.brand,
+        volume: product.capacity || "5 lít",
+        color: "Mặc định",
+        price: product.price,
+        quantity,
+        image: product.image,
+    };
+}
+
 function ProductDetailPage() {
     const { slug = "" } = useParams();
     const navigate = useNavigate();
+    const { addToCart } = useCart();
 
     const [product, setProduct] = useState<Product | null>(null);
     const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
@@ -60,14 +77,14 @@ function ProductDetailPage() {
 
     const handleAddToCart = () => {
         if (!product) return;
-        // TODO (feat/cart): nối addToCart từ CartContext chung của nhóm vào đây
-        setCartMessage(`✓ Đã chọn ${quantity} thùng "${product.name}"!`);
+        addToCart(toCartItem(product, quantity));
+        setCartMessage(`✓ Đã thêm ${quantity} thùng "${product.name}" vào giỏ hàng!`);
         setTimeout(() => setCartMessage(""), 4000);
     };
 
     const handleBuyNow = () => {
         if (!product) return;
-        // TODO (feat/cart): nối addToCart từ CartContext chung của nhóm trước khi chuyển sang /cart
+        addToCart(toCartItem(product, quantity));
         navigate("/cart");
     };
 
