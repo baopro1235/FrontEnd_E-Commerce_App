@@ -9,6 +9,7 @@ export const cartItems: CartItem[] = [
     color: "Trắng",
     price: 650000,
     quantity: 2,
+    image: "/images/interior-paint.jpg",
   },
   {
     productId: 2,
@@ -18,5 +19,6 @@ export const cartItems: CartItem[] = [
     color: "Trắng",
     price: 1850000,
     quantity: 1,
+    image: "/images/exterior-paint.jpg",
   },
 ];

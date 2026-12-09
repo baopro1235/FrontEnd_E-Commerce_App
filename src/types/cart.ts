@@ -1,11 +1,12 @@
 export interface CartItem {
-  productId: number;
+  productId: number | string;
   name: string;
   brand: string;
   volume: string;
   color: string;
   price: number;
   quantity: number;
+  image?: string;
 }
 
 export type CouponType = "percent" | "fixed";
@@ -25,5 +26,5 @@ export interface CouponApplyResult {
 }
 
 export function getCartItemKey(item: CartItem): string {
-  return `${item.productId}-${item.volume}-${item.color}`;
+  return `${String(item.productId)}-${item.volume}-${item.color}`;
 }

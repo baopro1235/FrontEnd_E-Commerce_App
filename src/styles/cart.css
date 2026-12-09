@@ -18,6 +18,15 @@ body {
   font-weight: 600;
 }
 
+.paint-thumbnail {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid #dee2e6;
+  background-color: #f1f3f5;
+}
+
 .paint-placeholder small {
   font-size: 0.72rem;
   font-weight: 400;

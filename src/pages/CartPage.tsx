@@ -23,6 +23,43 @@ function TrashIcon() {
   );
 }
 
+// hien thi anh san pham son hoac fallback khi loi anh
+function PaintThumbnail({
+  image,
+  name,
+  volume,
+}: {
+  image?: string;
+  name: string;
+  volume: string;
+}) {
+  const [src, setSrc] = useState<string | undefined>(image);
+
+  if (!src) {
+    return (
+      <div className="paint-placeholder flex-shrink-0" aria-hidden="true">
+        <span>SƠN</span>
+        <small>{volume}</small>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      className="paint-thumbnail flex-shrink-0"
+      onError={() => {
+        if (src.endsWith(".jpg")) {
+          setSrc(src.replace(".jpg", ".svg"));
+        } else {
+          setSrc(undefined);
+        }
+      }}
+    />
+  );
+}
+
 interface CartPageProps {
   onProceedToCheckout?: () => void;
 }
@@ -170,10 +207,12 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                             />
                           </div>
 
-                          <div className="paint-placeholder flex-shrink-0" aria-hidden="true">
-                            <span>SƠN</span>
-                            <small>{item.volume}</small>
-                          </div>
+                          <PaintThumbnail
+                            key={item.image ?? itemKey}
+                            image={item.image}
+                            name={item.name}
+                            volume={item.volume}
+                          />
 
                           <div className="flex-grow-1 min-w-0">
                             <div className="d-flex justify-content-between align-items-start gap-2">

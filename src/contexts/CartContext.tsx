@@ -38,9 +38,14 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 function isCartItem(value: unknown): value is CartItem {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;
+  const validProductId =
+    (typeof item.productId === "number" && Number.isSafeInteger(item.productId)) ||
+    (typeof item.productId === "string" && item.productId.trim().length > 0);
+  const validImage = item.image === undefined || typeof item.image === "string";
 
   return (
-    typeof item.productId === "number" && Number.isSafeInteger(item.productId) &&
+    validProductId &&
+    validImage &&
     typeof item.name === "string" &&
     typeof item.brand === "string" &&
     typeof item.volume === "string" &&
@@ -67,8 +72,11 @@ function loadCart(): CartItem[] {
 
 // phân biệt sản phẩm theo dung tích và màu
 function isSameItem(first: CartItem, second: CartItem) {
-  return first.productId === second.productId &&
-    first.volume === second.volume && first.color === second.color;
+  return (
+    String(first.productId) === String(second.productId) &&
+    first.volume === second.volume &&
+    first.color === second.color
+  );
 }
 
 // tính số tiền giảm giá theo mã và tạm tính đã chọn
