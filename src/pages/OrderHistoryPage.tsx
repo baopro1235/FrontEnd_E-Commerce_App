@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import OrderCard from "../components/orders/OrderCard";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
-import { getOrdersByUser } from "../data/orders";
+import { useOrders } from "../hooks/useOrders";
 import { ORDER_STATUS_LABELS } from "../types/order";
 import type { Order, OrderStatus } from "../types/order";
 import { formatMoney } from "../utils/format";
@@ -27,7 +27,7 @@ export default function OrderHistoryPage() {
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const orders = getOrdersByUser(user?.id);
+  const { orders, loading, error, reload } = useOrders(user?.id);
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredOrders = orders.filter((order) => {
     const matchesStatus =
@@ -156,7 +156,32 @@ export default function OrderHistoryPage() {
           ))}
         </div>
 
-        {filteredOrders.length === 0 ? (
+        {error && (
+          <div
+            className="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+            role="alert"
+          >
+            <span>{error}</span>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              onClick={reload}
+            >
+              Thử lại
+            </button>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="card shadow-sm text-center py-5">
+            <div className="card-body">
+              <div className="spinner-border text-primary mb-2" role="status">
+                <span className="visually-hidden">Đang tải...</span>
+              </div>
+              <p className="text-muted mb-0">Đang tải danh sách đơn hàng...</p>
+            </div>
+          </div>
+        ) : filteredOrders.length === 0 ? (
           <div className="card shadow-sm text-center py-5">
             <div className="card-body">
               <p className="text-muted mb-0">
