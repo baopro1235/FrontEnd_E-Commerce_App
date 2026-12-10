@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import PaintCoverageEstimator from "../components/cart/PaintCoverageEstimator";
 import { useCart } from "../contexts/CartContext";
-import { getCartItemKey } from "../types/cart";
 import { availableCoupons } from "../data/coupons";
+import { fetchCoupons } from "../services/couponService";
+import { getCartItemKey } from "../types/cart";
+import type { Coupon } from "../types/cart";
 import { formatMoney } from "../utils/format";
 
 // icon thùng rác cho nút xóa sản phẩm
@@ -87,16 +89,36 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
     resetSampleCart,
   } = useCart();
 
+  const [coupons, setCoupons] = useState<Coupon[]>(availableCoupons);
   const [couponInput, setCouponInput] = useState("");
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [couponFeedback, setCouponFeedback] = useState<{
     ok: boolean;
     message: string;
   } | null>(null);
 
-  function handleApplyCoupon(event: FormEvent) {
+  useEffect(() => {
+    let isMounted = true;
+    fetchCoupons().then((data) => {
+      if (isMounted) {
+        setCoupons(data);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // xử lý áp dụng mã giảm giá bất đồng bộ có trang thái chờ
+  async function handleApplyCoupon(event: FormEvent) {
     event.preventDefault();
-    const result = applyCoupon(couponInput);
-    setCouponFeedback(result);
+    setCheckingCoupon(true);
+    try {
+      const result = await applyCoupon(couponInput);
+      setCouponFeedback(result);
+    } finally {
+      setCheckingCoupon(false);
+    }
   }
 
   function handleRemoveCoupon() {
@@ -325,13 +347,17 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
                       />
-                      <button type="submit" className="btn btn-outline-primary">
-                        Áp dụng
+                      <button
+                        type="submit"
+                        className="btn btn-outline-primary"
+                        disabled={checkingCoupon}
+                      >
+                        {checkingCoupon ? "Đang kiểm tra..." : "Áp dụng"}
                       </button>
                     </div>
 
                     <div className="d-flex flex-wrap gap-1 mt-2">
-                      {availableCoupons.map((coupon) => (
+                      {coupons.map((coupon) => (
                         <button
                           key={coupon.code}
                           type="button"

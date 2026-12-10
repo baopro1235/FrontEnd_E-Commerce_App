@@ -4,10 +4,9 @@ import OrderStatusBadge from "../components/orders/OrderStatusBadge";
 import OrderTimeline from "../components/orders/OrderTimeline";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
-import { cancelOrder, getOrderByIdForUser } from "../data/orders";
+import { useOrderDetail } from "../hooks/useOrders";
 import { getCartItemKey } from "../types/cart";
 import { SHIPPING_METHOD_LABELS } from "../types/order";
-import type { Order } from "../types/order";
 import { formatMoney, formatOrderDate } from "../utils/format";
 
 // trang chi tiet don hang va thong tin giao nhan
@@ -17,19 +16,19 @@ export default function OrderDetailPage() {
   const { user } = useAuth();
   const { addToCart } = useCart();
 
-  const currentUserId = user?.id ?? "guest";
-  const rawOrder = id ? getOrderByIdForUser(id, user?.id) : undefined;
-  const [updatedOrder, setUpdatedOrder] = useState<Order | null>(null);
+  const {
+    order,
+    loading,
+    error,
+    cancelling,
+    cancelError,
+    cancelCurrentOrder,
+    reload,
+  } = useOrderDetail(id, user?.id);
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(
     null,
   );
 
-  const order =
-    updatedOrder &&
-    updatedOrder.id === id &&
-    (updatedOrder.userId ?? "guest") === currentUserId
-      ? updatedOrder
-      : rawOrder;
   const confirmingCancel = Boolean(order && confirmingOrderId === order.id);
 
   function handleReorder() {
@@ -38,13 +37,48 @@ export default function OrderDetailPage() {
     navigate("/cart");
   }
 
-  function handleConfirmCancel() {
+  async function handleConfirmCancel() {
     if (!order) return;
-    const updated = cancelOrder(order.id, currentUserId);
-    if (updated) {
-      setUpdatedOrder(updated);
+    const cancelled = await cancelCurrentOrder();
+    if (cancelled) {
+      setConfirmingOrderId(null);
     }
-    setConfirmingOrderId(null);
+  }
+
+  if (loading) {
+    return (
+      <main className="py-5">
+        <div className="container">
+          <div className="card shadow-sm text-center py-5">
+            <div className="card-body">
+              <div className="spinner-border text-primary mb-2" role="status">
+                <span className="visually-hidden">Đang tải...</span>
+              </div>
+              <p className="text-muted mb-0">Đang tải chi tiết đơn hàng...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="py-5">
+        <div className="container">
+          <div className="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>{error}</span>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              onClick={reload}
+            >
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   if (!order) {
@@ -244,17 +278,22 @@ export default function OrderDetailPage() {
                       <div className="fw-medium mb-2">
                         Bạn chắc chắn muốn hủy đơn hàng này?
                       </div>
+                      {cancelError && (
+                        <div className="text-danger mb-2">{cancelError}</div>
+                      )}
                       <div className="d-flex gap-2">
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
+                          disabled={cancelling}
                           onClick={handleConfirmCancel}
                         >
-                          Xác nhận hủy
+                          {cancelling ? "Đang hủy..." : "Xác nhận hủy"}
                         </button>
                         <button
                           type="button"
                           className="btn btn-outline-secondary btn-sm"
+                          disabled={cancelling}
                           onClick={() => setConfirmingOrderId(null)}
                         >
                           Giữ lại

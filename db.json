@@ -107,6 +107,94 @@
   ],
   "users": [],
   "carts": [],
-  "orders": [],
+  "coupons": [
+    {
+      "id": "1",
+      "code": "SON10",
+      "description": "Giảm 10% tối đa 200.000đ cho đơn từ 500.000đ",
+      "type": "percent",
+      "value": 10,
+      "minOrder": 500000,
+      "maxDiscount": 200000
+    },
+    {
+      "id": "2",
+      "code": "GIAM50K",
+      "description": "Giảm 50.000đ cho đơn từ 300.000đ",
+      "type": "fixed",
+      "value": 50000,
+      "minOrder": 300000
+    },
+    {
+      "id": "3",
+      "code": "SON200K",
+      "description": "Giảm 200.000đ cho đơn từ 2.000.000đ",
+      "type": "fixed",
+      "value": 200000,
+      "minOrder": 2000000
+    }
+  ],
+  "orders": [
+    {
+      "id": "DH-20261118-101",
+      "userId": "u1",
+      "createdAt": "2026-11-18T09:30:00+07:00",
+      "items": [
+        {
+          "productId": 1,
+          "name": "Sơn nội thất lau chùi",
+          "brand": "Dulux",
+          "volume": "5 lít",
+          "color": "Trắng",
+          "price": 650000,
+          "quantity": 2
+        }
+      ],
+      "shippingInfo": {
+        "fullName": "Nguyễn Minh Tuấn",
+        "phone": "0912345678",
+        "address": "125 Nguyễn Văn Cừ, Quận 5, TP. Hồ Chí Minh",
+        "note": "Giao giờ hành chính"
+      },
+      "shippingMethod": "standard",
+      "paymentMethod": "cod",
+      "couponCode": "SON10",
+      "subtotal": 1300000,
+      "discount": 130000,
+      "shippingFee": 0,
+      "total": 1170000,
+      "status": "completed"
+    },
+    {
+      "id": "DH-20261119-204",
+      "userId": "guest",
+      "createdAt": "2026-11-19T15:12:00+07:00",
+      "items": [
+        {
+          "productId": 2,
+          "name": "Sơn ngoại thất chống thấm",
+          "brand": "Jotun",
+          "volume": "18 lít",
+          "color": "Xám nhạt",
+          "price": 1850000,
+          "quantity": 1
+        }
+      ],
+      "shippingInfo": {
+        "fullName": "Trần Thị Hương",
+        "phone": "0987654321",
+        "address": "48 Lê Lợi, Quận Hải Châu, Đà Nẵng",
+        "note": ""
+      },
+      "shippingMethod": "standard",
+      "paymentMethod": "bank_transfer",
+      "couponCode": null,
+      "subtotal": 1850000,
+      "discount": 0,
+      "shippingFee": 0,
+      "total": 1850000,
+      "status": "shipping"
+    }
+  ],
   "addresses": []
 }

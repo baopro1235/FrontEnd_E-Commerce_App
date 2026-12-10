@@ -5,7 +5,7 @@ import PaymentMethodSection from "../components/checkout/PaymentMethodSection";
 import ShippingForm from "../components/checkout/ShippingForm";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../contexts/CartContext";
-import { createOrder } from "../data/orders";
+import { submitOrder } from "../services/orderService";
 import type { UserAddress } from "../features/auth/auth.schema";
 import type {
   Order,
@@ -58,6 +58,8 @@ export default function CheckoutPage({
   const [errors, setErrors] = useState<ShippingErrors>({});
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const shippingFee =
     selectedItems.length === 0
@@ -85,28 +87,37 @@ export default function CheckoutPage({
     }
   }
 
-  function handleSubmit(event: FormEvent) {
+  // gửi đơn hàng qua api và xóa sản phẩm đã đat khỏi giỏ
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const nextErrors = validateShippingInfo(shippingInfo);
     setErrors(nextErrors);
     if (hasShippingErrors(nextErrors)) return;
 
-    const created = createOrder({
-      userId: user?.id ?? "guest",
-      items: selectedItems,
-      shippingInfo,
-      shippingMethod,
-      paymentMethod,
-      couponCode: appliedCoupon ? appliedCoupon.code : null,
-      subtotal: selectedSubtotal,
-      discount: discountAmount,
-      shippingFee,
-      total: orderTotal,
-    });
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const created = await submitOrder({
+        userId: user?.id ?? "guest",
+        items: selectedItems,
+        shippingInfo,
+        shippingMethod,
+        paymentMethod,
+        couponCode: appliedCoupon ? appliedCoupon.code : null,
+        subtotal: selectedSubtotal,
+        discount: discountAmount,
+        shippingFee,
+        total: orderTotal,
+      });
 
-    clearSelectedItems();
-    if (onOrderCreated) {
-      onOrderCreated(created);
+      clearSelectedItems();
+      if (onOrderCreated) {
+        onOrderCreated(created);
+      }
+    } catch {
+      setSubmitError("Không thể đặt hàng lúc này, vui lòng thử lại.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -152,6 +163,12 @@ export default function CheckoutPage({
             ← Quay lại giỏ hàng
           </button>
         </div>
+
+        {submitError && (
+          <div className="alert alert-danger" role="alert">
+            {submitError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="row g-4 align-items-start">
@@ -223,6 +240,7 @@ export default function CheckoutPage({
                 discountAmount={discountAmount}
                 shippingFee={shippingFee}
                 orderTotal={orderTotal}
+                submitting={submitting}
               />
             </aside>
           </div>

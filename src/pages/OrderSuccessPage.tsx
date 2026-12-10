@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
-import { getOrdersByUser } from "../data/orders";
+import { useOrders } from "../hooks/useOrders";
 import { SHIPPING_METHOD_LABELS } from "../types/order";
 import type { Order } from "../types/order";
 import { formatMoney, formatOrderDate } from "../utils/format";
@@ -14,9 +14,28 @@ export default function OrderSuccessPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { orders, loading } = useOrders(user?.id);
 
   const state = location.state as OrderSuccessLocationState | null;
-  const order = state?.order ?? getOrdersByUser(user?.id)[0];
+  const stateOrder = state?.order;
+  const order = stateOrder ?? orders[0];
+
+  if (!stateOrder && loading) {
+    return (
+      <main className="py-5">
+        <div className="container">
+          <div className="card shadow-sm text-center py-5">
+            <div className="card-body">
+              <div className="spinner-border text-primary mb-2" role="status">
+                <span className="visually-hidden">Đang tải...</span>
+              </div>
+              <p className="text-muted mb-0">Đang tải thông tin đơn hàng...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!order) {
     return (
