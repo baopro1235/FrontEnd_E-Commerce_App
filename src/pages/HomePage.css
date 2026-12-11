@@ -54,11 +54,13 @@
     background-color: #d97706;
     color: #ffffff;
     font-weight: 600;
+    text-decoration: none;
     transition: background-color 0.2s;
 }
 
 .hero-button:hover {
     background-color: #b45309;
+    color: #ffffff;
 }
 
 .hero-decoration {

@@ -126,9 +126,19 @@ function Header() {
                     Đơn hàng
                 </Link>
 
-                <Link to="/about">Giới thiệu</Link>
+                <Link
+                    to="/about"
+                    className={currentPath === "/about" ? "active" : ""}
+                >
+                    Giới thiệu
+                </Link>
 
-                <Link to="/contact">Liên hệ</Link>
+                <Link
+                    to="/contact"
+                    className={currentPath === "/contact" ? "active" : ""}
+                >
+                    Liên hệ
+                </Link>
             </nav>
         </header>
     );
