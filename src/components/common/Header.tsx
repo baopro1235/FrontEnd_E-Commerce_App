@@ -118,6 +118,12 @@ function Header() {
                 >
                     Danh mục
                 </Link>
+                <Link
+                    to="/color-visualizer"
+                    className={currentPath === "/color-visualizer" ? "active" : ""}
+                >
+                    Phối màu
+                </Link>
 
                 <Link
                     to="/orders"
