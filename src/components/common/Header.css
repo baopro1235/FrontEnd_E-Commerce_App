@@ -86,8 +86,13 @@
 }
 
 .header-actions a:hover,
-.header-nav a:hover {
+.header-nav a:hover,
+.header-nav a.active {
     color: #d97706;
+}
+
+.header-nav a.active {
+    font-weight: 700;
 }
 
 .header-nav {

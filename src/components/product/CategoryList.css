@@ -5,6 +5,11 @@
 
 .category-heading {
     margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 
 .section-label {
@@ -39,6 +44,7 @@
     border: 1px solid #eeeeee;
     border-radius: 12px;
     color: inherit;
+    text-decoration: none;
     transition: transform 0.25s, box-shadow 0.25s;
 }
 

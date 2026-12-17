@@ -149,6 +149,7 @@
 .price-box {
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: 14px;
     background: #fdf2f8;
     background: linear-gradient(120deg, #fff7ed, #ffedd5);
@@ -327,6 +328,7 @@
 
 .tab-headings {
     display: flex;
+    flex-wrap: wrap;
     gap: 24px;
     border-bottom: 2px solid #f3f4f6;
     margin-bottom: 24px;
@@ -429,5 +431,19 @@
 
     .action-buttons {
         flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .specs-table {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-tabs-section {
+        padding: 24px;
+    }
+
+    .badges-commitment {
+        grid-template-columns: 1fr;
     }
 }

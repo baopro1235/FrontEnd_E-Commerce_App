@@ -42,7 +42,7 @@ function FeatureProducts() {
 
     return (
         <section className="featured-products">
-            <div className="featured-products-header">
+            <div className="featured-products-heading">
                 <span className="featured-products-label">
                     OUR PRODUCTS
                 </span>
