@@ -1,3 +1,45 @@
+/* đồng bộ màu chủ đạo cam với trang chu và Header của nhóm */
+:root {
+  --bs-primary: #d97706;
+  --bs-primary-rgb: 217, 119, 6;
+  --bs-primary-border-subtle: #fed7aa;
+  --bs-link-color: #d97706;
+  --bs-link-hover-color: #b45309;
+}
+
+.btn-primary {
+  --bs-btn-bg: #d97706;
+  --bs-btn-border-color: #d97706;
+  --bs-btn-hover-bg: #b45309;
+  --bs-btn-hover-border-color: #b45309;
+  --bs-btn-active-bg: #92400e;
+  --bs-btn-active-border-color: #92400e;
+  --bs-btn-disabled-bg: #f59e0b;
+  --bs-btn-disabled-border-color: #f59e0b;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #d97706;
+  --bs-btn-border-color: #d97706;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #d97706;
+  --bs-btn-hover-border-color: #d97706;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #b45309;
+  --bs-btn-active-border-color: #b45309;
+}
+
+.form-check-input:checked {
+  background-color: #d97706;
+  border-color: #d97706;
+}
+
+.form-check-input:focus,
+.form-control:focus {
+  border-color: #d97706;
+  box-shadow: 0 0 0 0.2rem rgba(217, 119, 6, 0.2);
+}
+
 body {
   background-color: #f8f9fa;
   color: #212529;
