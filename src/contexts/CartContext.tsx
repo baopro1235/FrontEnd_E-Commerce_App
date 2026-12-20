@@ -29,7 +29,6 @@ interface CartContextValue {
   removeCoupon: () => void;
   clearSelectedItems: () => void;
   removeSelectedItems: () => void;
-  resetSampleCart: () => void;
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
@@ -226,14 +225,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setSelectedKeys([]);
   }
 
-  // khoi phuc gio hang mau de test hoac mua nhanh
-  function resetSampleCart() {
-    const restored = cartItems.map((item) => ({ ...item }));
-    updateItemsAndPersist(() => restored);
-    setSelectedKeys(restored.map(getCartItemKey));
-    setAppliedCoupon(null);
-  }
-
   return (
     <CartContext.Provider
       value={{
@@ -258,7 +249,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeCoupon,
         clearSelectedItems,
         removeSelectedItems,
-        resetSampleCart,
       }}
     >
       {children}
