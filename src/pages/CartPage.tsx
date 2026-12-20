@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import PaintCoverageEstimator from "../components/cart/PaintCoverageEstimator";
 import { useCart } from "../contexts/CartContext";
 import { availableCoupons } from "../data/coupons";
@@ -86,7 +87,6 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
     applyCoupon,
     removeCoupon,
     removeSelectedItems,
-    resetSampleCart,
   } = useCart();
 
   const [coupons, setCoupons] = useState<Coupon[]>(availableCoupons);
@@ -158,15 +158,11 @@ export default function CartPage({ onProceedToCheckout }: CartPageProps) {
                 Giỏ hàng của bạn đang trống
               </p>
               <small className="text-muted d-block mb-3">
-                Bạn có thể kiểm tra các đơn đã đặt ở mục Lịch sử đơn hàng hoặc khôi phục giỏ mẫu.
+                Hãy chọn thêm các sản phẩm sơn phù hợp cho công trình của bạn.
               </small>
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm"
-                onClick={resetSampleCart}
-              >
-                Khôi phục sản phẩm mẫu
-              </button>
+              <Link to="/products" className="btn btn-primary btn-sm">
+                Khám phá sản phẩm
+              </Link>
             </div>
           </div>
         ) : (
